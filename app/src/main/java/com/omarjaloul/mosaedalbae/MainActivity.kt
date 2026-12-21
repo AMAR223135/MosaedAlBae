@@ -35,7 +35,9 @@ class MainActivity : Activity() {
     private val products = mutableListOf<Product>()
     private lateinit var productList: LinearLayout
     private lateinit var imagePreview: ImageView
+    private lateinit var nameInput: EditText
 
+    private var scannedBarcode: String = ""
     private var selectedImagePath: String? = null
     private var pendingProductIndex: Int? = null
     private var cameraImagePath: String? = null
@@ -77,9 +79,10 @@ class MainActivity : Activity() {
             setTextColor(Color.DKGRAY)
         }
 
-        val nameInput = EditText(this).apply {
-            hint = "اسم السلعة"
-            textSize = 17f
+     nameInput = EditText(this).apply {
+    hint = "اسم السلعة أو رقم الباركود"
+    textSize = 17f
+}
         }
 
         val priceInput = EditText(this).apply {
