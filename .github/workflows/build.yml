@@ -1,4 +1,5 @@
 
+
 name: Build Mosaed AlBae APK
 
 on:
@@ -21,19 +22,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            "platforms;android-35"
+            "build-tools;35.0.0"
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-           - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: true
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
       - name: Build APK
         run: gradle assembleDebug
 
@@ -42,3 +43,5 @@ jobs:
         with:
           name: MosaedAlBae-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+
+       
