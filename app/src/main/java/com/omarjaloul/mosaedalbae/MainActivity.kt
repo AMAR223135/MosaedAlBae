@@ -237,18 +237,19 @@ private fun scanQRCode() {
 
             val result = barcode.rawValue
 
-            if (!result.isNullOrBlank()) {
+           if (!result.isNullOrBlank()) {
 
-                AlertDialog.Builder(this)
-                    .setTitle("نتيجة مسح QR Code")
-                    .setMessage(result)
-                    .setPositiveButton("استعمال كاسم السلعة") { _, _ ->
-                        Toast.makeText(
-                            this,
-                            "انسخ النتيجة أو استعملها في اسم السلعة",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
+    scannedBarcode = result
+
+    nameInput.setText(result)
+    nameInput.setSelection(nameInput.text.length)
+
+    Toast.makeText(
+        this,
+        "تم إدخال الرمز تلقائياً، أدخل السعر والوحدة",
+        Toast.LENGTH_LONG
+    ).show()
+}
                     .setNegativeButton("إغلاق", null)
                     .show()
 
