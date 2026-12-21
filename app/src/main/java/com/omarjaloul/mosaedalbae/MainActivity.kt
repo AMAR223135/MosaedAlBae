@@ -82,7 +82,6 @@ nameInput = EditText(this).apply {
     hint = "اسم السلعة أو رقم الباركود"
     textSize = 17f
 }
-        }
 
         val priceInput = EditText(this).apply {
             hint = "السعر بالدينار الجزائري"
@@ -275,24 +274,6 @@ private fun scanQRCode() {
             ).show()
         }
 }
-
-        .addOnCanceledListener {
-            Toast.makeText(
-                this,
-                "تم إلغاء المسح",
-                Toast.LENGTH_SHORT
-            ).show()
-        }
-        .addOnFailureListener { e ->
-
-            Toast.makeText(
-                this,
-                "تعذر مسح الرمز: ${e.message}",
-                Toast.LENGTH_LONG
-            ).show()
-        }
-}
-
     private fun openCamera() {
 
         try {
