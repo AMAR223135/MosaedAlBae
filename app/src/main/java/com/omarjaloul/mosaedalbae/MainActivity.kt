@@ -123,7 +123,12 @@ class MainActivity : Activity() {
                 openGallery()
             }
         }
-
+val qrButton = Button(this).apply {
+    text = "📷 مسح QR Code"
+    setOnClickListener {
+        scanQRCode()
+    }
+}
         val addButton = Button(this).apply {
             text = "إضافة السلعة"
         }
