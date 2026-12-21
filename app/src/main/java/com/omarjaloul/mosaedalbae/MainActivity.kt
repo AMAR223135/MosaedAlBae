@@ -211,6 +211,60 @@ root.addView(addButton)
         renderProducts()
     }
 
+private fun scanQRCode() {
+
+    val options = GmsBarcodeScannerOptions.Builder()
+        .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+        .build()
+
+    val scanner = GmsBarcodeScanning.getClient(this, options)
+
+    scanner.startScan()
+        .addOnSuccessListener { barcode ->
+
+            val result = barcode.rawValue
+
+            if (!result.isNullOrBlank()) {
+
+                AlertDialog.Builder(this)
+                    .setTitle("نتيجة مسح QR Code")
+                    .setMessage(result)
+                    .setPositiveButton("استعمال كاسم السلعة") { _, _ ->
+                        Toast.makeText(
+                            this,
+                            "انسخ النتيجة أو استعملها في اسم السلعة",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                    .setNegativeButton("إغلاق", null)
+                    .show()
+
+            } else {
+
+                Toast.makeText(
+                    this,
+                    "لم يتم العثور على محتوى في الرمز",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+        .addOnCanceledListener {
+            Toast.makeText(
+                this,
+                "تم إلغاء المسح",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+        .addOnFailureListener { e ->
+
+            Toast.makeText(
+                this,
+                "تعذر مسح الرمز: ${e.message}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+}
+
     private fun openCamera() {
 
         try {
