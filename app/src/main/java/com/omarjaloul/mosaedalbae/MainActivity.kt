@@ -265,14 +265,18 @@ private fun scanQRCode() {
                 Toast.LENGTH_SHORT
             ).show()
         }
-        .addOnFailureListener { e ->
+       .addOnFailureListener { e ->
 
-            Toast.makeText(
-                this,
-                "تعذر مسح الرمز: ${e.message}",
-                Toast.LENGTH_LONG
-            ).show()
-        }
+    e.printStackTrace()
+
+    AlertDialog.Builder(this)
+        .setTitle("خطأ في ماسح الباركود")
+        .setMessage(
+            "${e.javaClass.simpleName}\n\n${e.message}"
+        )
+        .setPositiveButton("موافق", null)
+        .show()
+}
 }
     private fun openCamera() {
 
