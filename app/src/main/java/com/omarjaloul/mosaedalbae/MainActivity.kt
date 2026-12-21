@@ -3,25 +3,46 @@ package com.omarjaloul.mosaedalbae
 
 import android.app.Activity
 import android.app.AlertDialog
-import android.os.Bundle
+import android.content.ClipData
+import android.content.Intent
+import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.net.Uri
+import android.os.Bundle
+import android.provider.MediaStore
 import android.view.Gravity
 import android.view.View
 import android.widget.*
+import androidx.core.content.FileProvider
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
+import java.io.FileOutputStream
+import java.util.UUID
 
 data class Product(
     val name: String,
     val price: Int,
-    val unit: String
+    val unit: String,
+    var imagePath: String = ""
 )
 
 class MainActivity : Activity() {
 
     private val products = mutableListOf<Product>()
     private lateinit var productList: LinearLayout
+    private lateinit var imagePreview: ImageView
+
+    private var selectedImagePath: String? = null
+    private var pendingProductIndex: Int? = null
+    private var cameraImagePath: String? = null
+
     private val units = arrayOf("قطعة", "كغ", "غرام", "لتر", "متر")
+
+    companion object {
+        private const val CAMERA_REQUEST = 101
+        private const val GALLERY_REQUEST = 102
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,6 +52,7 @@ class MainActivity : Activity() {
     }
 
     private fun createInterface() {
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(20, 20, 20, 20)
@@ -64,15 +86,40 @@ class MainActivity : Activity() {
         }
 
         val unitSpinner = Spinner(this)
+
         val adapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_item,
             units
         )
+
         adapter.setDropDownViewResource(
             android.R.layout.simple_spinner_dropdown_item
         )
+
         unitSpinner.adapter = adapter
+
+        imagePreview = ImageView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(120, 120)
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            setBackgroundColor(Color.LTGRAY)
+        }
+
+        val cameraButton = Button(this).apply {
+            text = "📷 تصوير السلعة"
+            setOnClickListener {
+                pendingProductIndex = null
+                openCamera()
+            }
+        }
+
+        val galleryButton = Button(this).apply {
+            text = "🖼 اختيار صورة من المعرض"
+            setOnClickListener {
+                pendingProductIndex = null
+                openGallery()
+            }
+        }
 
         val addButton = Button(this).apply {
             text = "إضافة السلعة"
@@ -97,8 +144,12 @@ class MainActivity : Activity() {
         root.addView(nameInput)
         root.addView(priceInput)
         root.addView(unitSpinner)
+        root.addView(imagePreview)
+        root.addView(cameraButton)
+        root.addView(galleryButton)
         root.addView(addButton)
         root.addView(listTitle)
+
         root.addView(
             scroll,
             LinearLayout.LayoutParams(
@@ -109,6 +160,7 @@ class MainActivity : Activity() {
         )
 
         addButton.setOnClickListener {
+
             val name = nameInput.text.toString().trim()
             val price = priceInput.text.toString().toIntOrNull()
 
@@ -123,7 +175,12 @@ class MainActivity : Activity() {
             }
 
             products.add(
-                Product(name, price, unitSpinner.selectedItem.toString())
+                Product(
+                    name,
+                    price,
+                    unitSpinner.selectedItem.toString(),
+                    selectedImagePath ?: ""
+                )
             )
 
             saveProducts()
@@ -131,6 +188,8 @@ class MainActivity : Activity() {
 
             nameInput.text.clear()
             priceInput.text.clear()
+            selectedImagePath = null
+            imagePreview.setImageDrawable(null)
 
             Toast.makeText(
                 this,
@@ -143,7 +202,213 @@ class MainActivity : Activity() {
         renderProducts()
     }
 
+    private fun openCamera() {
+
+        try {
+            val picturesDir = getExternalFilesDir("Pictures")
+                ?: throw Exception("مجلد الصور غير متوفر")
+
+            if (!picturesDir.exists()) {
+                picturesDir.mkdirs()
+            }
+
+            val imageFile = File(
+                picturesDir,
+                "product_${UUID.randomUUID()}.jpg"
+            )
+
+            cameraImagePath = imageFile.absolutePath
+
+            val uri = FileProvider.getUriForFile(
+                this,
+                "$packageName.provider",
+                imageFile
+            )
+
+            val intent = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+                putExtra(MediaStore.EXTRA_OUTPUT, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                clipData = ClipData.newUri(
+                    contentResolver,
+                    "Product image",
+                    uri
+                )
+            }
+
+            startActivityForResult(intent, CAMERA_REQUEST)
+
+        } catch (e: Exception) {
+            cameraImagePath = null
+
+            Toast.makeText(
+                this,
+                "تعذر فتح الكاميرا: ${e.message}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    private fun openGallery() {
+
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "image/*"
+        }
+
+        startActivityForResult(intent, GALLERY_REQUEST)
+    }
+
+    @Deprecated("Using activity result for camera and gallery")
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?
+    ) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        if (requestCode == CAMERA_REQUEST) {
+
+            val path = cameraImagePath
+            cameraImagePath = null
+
+            if (resultCode == Activity.RESULT_OK &&
+                path != null &&
+                File(path).exists()
+            ) {
+                applySelectedImage(path)
+            } else {
+                path?.let { File(it).delete() }
+            }
+        }
+
+        if (requestCode == GALLERY_REQUEST &&
+            resultCode == Activity.RESULT_OK
+        ) {
+            val uri = data?.data ?: return
+
+            try {
+                val path = copyGalleryImage(uri)
+                applySelectedImage(path)
+
+            } catch (e: Exception) {
+                Toast.makeText(
+                    this,
+                    "تعذر حفظ الصورة",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    private fun copyGalleryImage(uri: Uri): String {
+
+        val directory = File(filesDir, "product_images")
+
+        if (!directory.exists()) {
+            directory.mkdirs()
+        }
+
+        val destination = File(
+            directory,
+            "image_${UUID.randomUUID()}.jpg"
+        )
+
+        contentResolver.openInputStream(uri).use { input ->
+            requireNotNull(input) { "تعذر قراءة الصورة" }
+
+            FileOutputStream(destination).use { output ->
+                input.copyTo(output)
+            }
+        }
+
+        return destination.absolutePath
+    }
+
+    private fun applySelectedImage(path: String) {
+
+        val index = pendingProductIndex
+
+        if (index != null &&
+            index in products.indices
+        ) {
+            val oldPath = products[index].imagePath
+
+            products[index].imagePath = path
+
+            if (oldPath != path) {
+                deleteImageFile(oldPath)
+            }
+
+            saveProducts()
+            renderProducts()
+
+            pendingProductIndex = null
+
+            Toast.makeText(
+                this,
+                "تم تغيير صورة السلعة",
+                Toast.LENGTH_SHORT
+            ).show()
+
+        } else {
+            selectedImagePath = path
+            showImage(imagePreview, path)
+        }
+    }
+
+    private fun showImage(view: ImageView, path: String) {
+
+        try {
+            val file = File(path)
+
+            if (!file.exists()) {
+                view.setImageDrawable(null)
+                return
+            }
+
+            val options = BitmapFactory.Options().apply {
+                inJustDecodeBounds = true
+            }
+
+            BitmapFactory.decodeFile(path, options)
+
+            options.inSampleSize = calculateSampleSize(
+                options.outWidth,
+                options.outHeight
+            )
+
+            options.inJustDecodeBounds = false
+
+            val bitmap = BitmapFactory.decodeFile(path, options)
+
+            view.setImageBitmap(bitmap)
+
+        } catch (e: Exception) {
+            view.setImageDrawable(null)
+        }
+    }
+
+    private fun calculateSampleSize(
+        width: Int,
+        height: Int
+    ): Int {
+
+        var sample = 1
+        val maxSize = 400
+
+        while (
+            width / sample > maxSize ||
+            height / sample > maxSize
+        ) {
+            sample *= 2
+        }
+
+        return sample
+    }
+
     private fun renderProducts() {
+
         productList.removeAllViews()
 
         products.forEachIndexed { index, product ->
@@ -154,20 +419,57 @@ class MainActivity : Activity() {
                 setPadding(8, 12, 8, 12)
             }
 
+            val image = ImageView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(85, 85)
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                setBackgroundColor(Color.LTGRAY)
+            }
+
+            if (product.imagePath.isNotEmpty()) {
+                showImage(image, product.imagePath)
+            }
+
             val info = TextView(this).apply {
                 text = "${product.name}\n${product.price} دج / ${product.unit}"
-                textSize = 17f
+                textSize = 16f
                 setTextColor(Color.BLACK)
+            }
+
+            val changeImageButton = Button(this).apply {
+                text = "الصورة"
+
+                setOnClickListener {
+                    pendingProductIndex = index
+
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle("تغيير صورة السلعة")
+                        .setItems(
+                            arrayOf("التصوير بالكاميرا", "اختيار من المعرض")
+                        ) { _, choice ->
+                            if (choice == 0) {
+                                openCamera()
+                            } else {
+                                openGallery()
+                            }
+                        }
+                        .show()
+                }
             }
 
             val deleteButton = Button(this).apply {
                 text = "حذف"
+
                 setOnClickListener {
                     AlertDialog.Builder(this@MainActivity)
                         .setTitle("حذف السلعة")
                         .setMessage("هل تريد حذف ${product.name}؟")
                         .setPositiveButton("نعم") { _, _ ->
+
+                            val oldPath = product.imagePath
+
                             products.removeAt(index)
+                            deleteImageFile(oldPath)
+
                             saveProducts()
                             renderProducts()
                         }
@@ -176,11 +478,18 @@ class MainActivity : Activity() {
                 }
             }
 
+            row.addView(image)
+
             row.addView(
                 info,
-                LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                LinearLayout.LayoutParams(
+                    0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    1f
+                )
             )
+
+            row.addView(changeImageButton)
             row.addView(deleteButton)
 
             productList.addView(row)
@@ -192,20 +501,54 @@ class MainActivity : Activity() {
             productList.addView(
                 divider,
                 LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, 1
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    1
                 )
             )
         }
     }
 
+    private fun deleteImageFile(path: String) {
+
+        if (path.isEmpty()) return
+
+        try {
+            val file = File(path)
+
+            val internalDirectory = File(filesDir, "product_images")
+            val externalDirectory = getExternalFilesDir("Pictures")
+
+            val internalPath = internalDirectory.canonicalPath
+            val externalPath = externalDirectory?.canonicalPath
+
+            val filePath = file.canonicalPath
+
+            if (
+                filePath.startsWith("$internalPath${File.separator}") ||
+                (externalPath != null &&
+                    filePath.startsWith("$externalPath${File.separator}"))
+            ) {
+                file.delete()
+            }
+
+        } catch (e: Exception) {
+            // Ignore file deletion errors
+        }
+    }
+
     private fun saveProducts() {
+
         val array = JSONArray()
 
         products.forEach {
+
             val obj = JSONObject()
+
             obj.put("name", it.name)
             obj.put("price", it.price)
             obj.put("unit", it.unit)
+            obj.put("imagePath", it.imagePath)
+
             array.put(obj)
         }
 
@@ -216,23 +559,28 @@ class MainActivity : Activity() {
     }
 
     private fun loadProducts() {
+
         val data = getSharedPreferences("products", MODE_PRIVATE)
             .getString("items", "[]") ?: "[]"
 
         try {
+
             val array = JSONArray(data)
 
             for (i in 0 until array.length()) {
+
                 val obj = array.getJSONObject(i)
 
                 products.add(
                     Product(
                         obj.getString("name"),
                         obj.getInt("price"),
-                        obj.getString("unit")
+                        obj.getString("unit"),
+                        obj.optString("imagePath", "")
                     )
                 )
             }
+
         } catch (e: Exception) {
             products.clear()
         }
