@@ -153,9 +153,10 @@ val qrButton = Button(this).apply {
         root.addView(priceInput)
         root.addView(unitSpinner)
         root.addView(imagePreview)
-        root.addView(cameraButton)
-        root.addView(galleryButton)
-        root.addView(addButton)
+       root.addView(cameraButton)
+root.addView(galleryButton)
+root.addView(qrButton)
+root.addView(addButton)
         root.addView(listTitle)
 
         root.addView(
