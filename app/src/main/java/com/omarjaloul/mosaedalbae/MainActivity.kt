@@ -78,8 +78,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setTextColor(Color.DKGRAY)
         }
-
-     nameInput = EditText(this).apply {
+nameInput = EditText(this).apply {
     hint = "اسم السلعة أو رقم الباركود"
     textSize = 17f
 }
@@ -214,20 +213,21 @@ root.addView(addButton)
         renderProducts()
     }
 
+
 private fun scanQRCode() {
 
     val options = GmsBarcodeScannerOptions.Builder()
-       .setBarcodeFormats(
-    Barcode.FORMAT_QR_CODE,
-    Barcode.FORMAT_EAN_13,
-    Barcode.FORMAT_EAN_8,
-    Barcode.FORMAT_UPC_A,
-    Barcode.FORMAT_UPC_E,
-    Barcode.FORMAT_CODE_128,
-    Barcode.FORMAT_CODE_39,
-    Barcode.FORMAT_CODE_93,
-    Barcode.FORMAT_ITF
-)
+        .setBarcodeFormats(
+            Barcode.FORMAT_QR_CODE,
+            Barcode.FORMAT_EAN_13,
+            Barcode.FORMAT_EAN_8,
+            Barcode.FORMAT_UPC_A,
+            Barcode.FORMAT_UPC_E,
+            Barcode.FORMAT_CODE_128,
+            Barcode.FORMAT_CODE_39,
+            Barcode.FORMAT_CODE_93,
+            Barcode.FORMAT_ITF
+        )
         .build()
 
     val scanner = GmsBarcodeScanning.getClient(this, options)
@@ -237,21 +237,18 @@ private fun scanQRCode() {
 
             val result = barcode.rawValue
 
-           if (!result.isNullOrBlank()) {
+            if (!result.isNullOrBlank()) {
 
-    scannedBarcode = result
+                scannedBarcode = result
 
-    nameInput.setText(result)
-    nameInput.setSelection(nameInput.text.length)
+                nameInput.setText(result)
+                nameInput.setSelection(nameInput.text.length)
 
-    Toast.makeText(
-        this,
-        "تم إدخال الرمز تلقائياً، أدخل السعر والوحدة",
-        Toast.LENGTH_LONG
-    ).show()
-}
-                    .setNegativeButton("إغلاق", null)
-                    .show()
+                Toast.makeText(
+                    this,
+                    "تم إدخال الرمز تلقائياً، أدخل السعر والوحدة",
+                    Toast.LENGTH_LONG
+                ).show()
 
             } else {
 
@@ -262,6 +259,23 @@ private fun scanQRCode() {
                 ).show()
             }
         }
+        .addOnCanceledListener {
+            Toast.makeText(
+                this,
+                "تم إلغاء المسح",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+        .addOnFailureListener { e ->
+
+            Toast.makeText(
+                this,
+                "تعذر مسح الرمز: ${e.message}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+}
+
         .addOnCanceledListener {
             Toast.makeText(
                 this,
