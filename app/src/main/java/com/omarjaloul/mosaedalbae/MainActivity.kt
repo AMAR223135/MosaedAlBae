@@ -214,7 +214,17 @@ root.addView(addButton)
 private fun scanQRCode() {
 
     val options = GmsBarcodeScannerOptions.Builder()
-        .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+       .setBarcodeFormats(
+    Barcode.FORMAT_QR_CODE,
+    Barcode.FORMAT_EAN_13,
+    Barcode.FORMAT_EAN_8,
+    Barcode.FORMAT_UPC_A,
+    Barcode.FORMAT_UPC_E,
+    Barcode.FORMAT_CODE_128,
+    Barcode.FORMAT_CODE_39,
+    Barcode.FORMAT_CODE_93,
+    Barcode.FORMAT_ITF
+)
         .build()
 
     val scanner = GmsBarcodeScanning.getClient(this, options)
