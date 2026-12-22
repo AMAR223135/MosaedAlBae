@@ -50,6 +50,9 @@ data class SaleRecord(
 class MainActivity : Activity() {
 
     private val products = mutableListOf<Product>()
+    private val sales = mutableListOf<SaleRecord>()
+    private val currentCart = mutableListOf<SaleItem>()
+    private var selectedSaleProduct: Product? = null
     private lateinit var productList: LinearLayout
     private lateinit var imagePreview: ImageView
     private lateinit var nameInput: EditText
