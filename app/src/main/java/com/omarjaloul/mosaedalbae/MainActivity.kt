@@ -1,5 +1,7 @@
 
 package com.omarjaloul.mosaedalbae
+import com.google.android.gms.common.moduleinstall.InstallStatusListener
+import com.google.android.gms.common.moduleinstall.ModuleInstallStatusUpdate
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ClipData
