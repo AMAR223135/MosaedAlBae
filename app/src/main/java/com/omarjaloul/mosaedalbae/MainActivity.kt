@@ -895,123 +895,40 @@ private fun scanBarcodeForSale(productSpinner: Spinner) {
 }
 private fun scanQRCode() {
 
-    val options = GmsBarcodeScannerOptions.Builder()
-        .setBarcodeFormats(
-            Barcode.FORMAT_QR_CODE,
-            Barcode.FORMAT_EAN_13,
-            Barcode.FORMAT_EAN_8,
-            Barcode.FORMAT_UPC_A,
-            Barcode.FORMAT_UPC_E,
-            Barcode.FORMAT_CODE_128,
-            Barcode.FORMAT_CODE_39,
-            Barcode.FORMAT_CODE_93,
-            Barcode.FORMAT_ITF
+    startGoogleBarcodeScan { result ->
+
+        barcodeInput.setText(result)
+
+        barcodeInput.setSelection(
+            barcodeInput.text.length
         )
-        .build()
 
-    val scanner = GmsBarcodeScanning.getClient(this, options)
-    val moduleInstallClient = ModuleInstall.getClient(this)
-
-    moduleInstallClient.areModulesAvailable(scanner)
-        .addOnSuccessListener { availability ->
-
-            if (availability.areModulesAvailable()) {
-
-                scanner.startScan()
-                    .addOnSuccessListener { barcode ->
-
-                        val result = barcode.rawValue
-
-                        if (!result.isNullOrBlank()) {
-
-                            barcodeInput.setText(result)
-                            barcodeInput.setSelection(
-                                barcodeInput.text.length
-                            )
-
-                            val matchingProduct = products.firstOrNull {
-                                it.barcode.equals(
-                                    result,
-                                    ignoreCase = true
-                                )
-                            }
-
-                            if (matchingProduct != null) {
-
-                                AlertDialog.Builder(this)
-                                    .setTitle("تم العثور على السلعة")
-                                    .setMessage(
-                                        "اسم السلعة: ${matchingProduct.name}\n" +
-                                        "السعر: ${matchingProduct.price} دج\n" +
-                                        "الوحدة: ${matchingProduct.unit}\n" +
-                                        "الباركود: ${matchingProduct.barcode}"
-                                    )
-                                    .setPositiveButton("موافق", null)
-                                    .show()
-
-                            } else {
-
-                                Toast.makeText(
-                                    this,
-                                    "هذا الباركود غير مسجل، يمكنك إضافة السلعة",
-                                    Toast.LENGTH_LONG
-                                ).show()
-                            }
-
-                        } else {
-
-                            Toast.makeText(
-                                this,
-                                "لم يتم العثور على محتوى في الرمز",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                    }
-                    .addOnCanceledListener {
-                        Toast.makeText(
-                            this,
-                            "تم إلغاء المسح",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                    .addOnFailureListener { e ->
-                        AlertDialog.Builder(this)
-                            .setTitle("خطأ في الماسح")
-                            .setMessage(e.toString())
-                            .setPositiveButton("موافق", null)
-                            .show()
-                    }
-
-            } else {
-
-                val request = ModuleInstallRequest.newBuilder()
-                    .addApi(scanner)
-                    .build()
-
-                moduleInstallClient.installModules(request)
-                    .addOnSuccessListener {
-                        Toast.makeText(
-                            this,
-                            "تم تثبيت مكوّن الماسح، اضغط زر المسح مرة أخرى",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                    .addOnFailureListener { e ->
-                        AlertDialog.Builder(this)
-                            .setTitle("تعذر تثبيت الماسح")
-                            .setMessage(e.toString())
-                            .setPositiveButton("موافق", null)
-                            .show()
-                    }
-            }
+        val matchingProduct = products.firstOrNull {
+            it.barcode.equals(result, ignoreCase = true)
         }
-        .addOnFailureListener { e ->
+
+        if (matchingProduct != null) {
+
             AlertDialog.Builder(this)
-                .setTitle("تعذر التحقق من الماسح")
-                .setMessage(e.toString())
+                .setTitle("تم العثور على السلعة")
+                .setMessage(
+                    "اسم السلعة: ${matchingProduct.name}\n" +
+                    "السعر: ${matchingProduct.price} دج\n" +
+                    "الوحدة: ${matchingProduct.unit}\n" +
+                    "الباركود: ${matchingProduct.barcode}"
+                )
                 .setPositiveButton("موافق", null)
                 .show()
+
+        } else {
+
+            Toast.makeText(
+                this,
+                "هذا الباركود غير مسجل، يمكنك إضافة السلعة",
+                Toast.LENGTH_LONG
+            ).show()
         }
+    }
 }
     private fun openCamera() {
 
