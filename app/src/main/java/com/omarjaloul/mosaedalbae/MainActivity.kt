@@ -72,7 +72,8 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
 
         loadProducts()
-        createInterface()
+loadSales()
+createInterface()
     }
 
     private fun createInterface() {
