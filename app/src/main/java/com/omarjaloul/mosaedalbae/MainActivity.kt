@@ -186,6 +186,7 @@ val salesButton = Button(this).apply {
        root.addView(galleryButton)
        root.addView(qrButton)
         root.addView(addButton)
+        root.addView(salesButton)
         root.addView(listTitle)
 
         root.addView(
