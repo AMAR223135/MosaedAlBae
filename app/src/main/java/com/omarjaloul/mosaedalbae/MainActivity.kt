@@ -517,6 +517,7 @@ val historyButton = Button(this).apply {
 
     root.addView(title)
     root.addView(backButton)
+    root.addView(historyButton)
     root.addView(productSpinner)
     root.addView(quantityInput)
     root.addView(scanButton)
