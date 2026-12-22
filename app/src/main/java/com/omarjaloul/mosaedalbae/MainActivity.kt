@@ -251,20 +251,36 @@ private fun scanQRCode() {
 
                         val result = barcode.rawValue
 
-                        if (!result.isNullOrBlank()) {
+                       if (!result.isNullOrBlank()) {
 
-                            scannedBarcode = result
+    barcodeInput.setText(result)
+    barcodeInput.setSelection(barcodeInput.text.length)
 
-                            nameInput.setText(result)
-                            nameInput.setSelection(nameInput.text.length)
+    val matchingProduct = products.firstOrNull {
+        it.barcode.equals(result, ignoreCase = true)
+    }
 
-                            Toast.makeText(
-                                this,
-                                "تم إدخال الرمز تلقائياً",
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
-                    }
+    if (matchingProduct != null) {
+
+        AlertDialog.Builder(this)
+            .setTitle("تم العثور على السلعة")
+            .setMessage(
+                "اسم السلعة: ${matchingProduct.name}\n" +
+                "السعر: ${matchingProduct.price} دج\n" +
+                "الوحدة: ${matchingProduct.unit}\n" +
+                "الباركود: ${matchingProduct.barcode}"
+            )
+            .setPositiveButton("موافق", null)
+            .show()
+
+    } else {
+
+        Toast.makeText(
+            this,
+            "هذا الباركود غير مسجل، يمكنك إضافة السلعة",
+            Toast.LENGTH_LONG
+        ).show()
+    }
                     .addOnCanceledListener {
                         Toast.makeText(
                             this,
