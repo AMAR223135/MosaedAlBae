@@ -539,6 +539,80 @@ val historyButton = Button(this).apply {
     setContentView(root)
     refreshCart()
 }
+private fun showSalesHistory() {
+
+    if (sales.isEmpty()) {
+        AlertDialog.Builder(this)
+            .setTitle("سجل الفواتير")
+            .setMessage("لا توجد فواتير محفوظة حتى الآن.")
+            .setPositiveButton("موافق", null)
+            .show()
+        return
+    }
+
+    val dateFormat = java.text.SimpleDateFormat(
+        "yyyy/MM/dd - HH:mm",
+        java.util.Locale.getDefault()
+    )
+
+    val sortedSales = sales.withIndex()
+        .sortedByDescending { it.value.saleDate }
+
+    val invoiceLabels = sortedSales.map { entry ->
+
+        val sale = entry.value
+
+        "فاتورة رقم ${entry.index + 1}\n" +
+        "${dateFormat.format(java.util.Date(sale.saleDate))}\n" +
+        "الإجمالي: ${sale.total} دج"
+    }
+
+    AlertDialog.Builder(this)
+        .setTitle("الفواتير المحفوظة")
+        .setItems(invoiceLabels.toTypedArray()) { _, position ->
+
+            val entry = sortedSales[position]
+
+            showSaleDetails(
+                entry.value,
+                entry.index + 1,
+                dateFormat
+            )
+        }
+        .setNegativeButton("إغلاق", null)
+        .show()
+}
+
+private fun showSaleDetails(
+    sale: SaleRecord,
+    invoiceNumber: Int,
+    dateFormat: java.text.SimpleDateFormat
+) {
+
+    val details = StringBuilder()
+
+    details.append("رقم الفاتورة: $invoiceNumber\n")
+    details.append(
+        "التاريخ: ${dateFormat.format(java.util.Date(sale.saleDate))}\n\n"
+    )
+
+    sale.items.forEachIndexed { index, item ->
+
+        details.append("${index + 1}. ${item.productName}\n")
+        details.append("الكمية: ${item.quantity} ${item.unit}\n")
+        details.append("سعر الوحدة: ${item.unitPrice} دج\n")
+        details.append("المجموع: ${item.lineTotal} دج\n\n")
+    }
+
+    details.append("----------------------\n")
+    details.append("الإجمالي النهائي: ${sale.total} دج")
+
+    AlertDialog.Builder(this)
+        .setTitle("تفاصيل الفاتورة")
+        .setMessage(details.toString())
+        .setPositiveButton("رجوع", null)
+        .show()
+}
 private fun scanBarcodeForSale(productSpinner: Spinner) {
 
     if (products.isEmpty()) {
