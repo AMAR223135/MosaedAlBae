@@ -686,6 +686,7 @@ private fun scanQRCode() {
             obj.put("price", it.price)
             obj.put("unit", it.unit)
             obj.put("imagePath", it.imagePath)
+            obj.put("barcode", it.barcode)
 
             array.put(obj)
         }
