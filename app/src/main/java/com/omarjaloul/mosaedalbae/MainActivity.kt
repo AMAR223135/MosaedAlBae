@@ -255,10 +255,11 @@ val qrButton = Button(this).apply {
             .setNegativeButton("إلغاء", null)
             .show()
 
-    } else {
+      } else {
 
         registerProduct()
     }
+}
 }
 private fun scanQRCode() {
 
