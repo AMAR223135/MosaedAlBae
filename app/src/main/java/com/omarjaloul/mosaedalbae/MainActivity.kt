@@ -311,7 +311,12 @@ private fun createSalesInterface() {
             createInterface()
         }
     }
-
+val historyButton = Button(this).apply {
+    text = "📚 سجل الفواتير"
+    setOnClickListener {
+        showSalesHistory()
+    }
+}
     val productSpinner = Spinner(this)
 
     val productLabels = products.map {
