@@ -289,7 +289,250 @@ val salesButton = Button(this).apply {
     setContentView(root)
     renderProducts()
 }
+private fun createSalesInterface() {
 
+    val root = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(20, 20, 20, 20)
+        setBackgroundColor(Color.WHITE)
+        layoutDirection = View.LAYOUT_DIRECTION_RTL
+    }
+
+    val title = TextView(this).apply {
+        text = "تسجيل المبيعات"
+        textSize = 25f
+        gravity = Gravity.CENTER
+        setTextColor(Color.rgb(20, 100, 70))
+    }
+
+    val backButton = Button(this).apply {
+        text = "العودة إلى إدارة السلع"
+        setOnClickListener {
+            createInterface()
+        }
+    }
+
+    val productSpinner = Spinner(this)
+
+    val productLabels = products.map {
+        "${it.name} — ${it.price} دج / ${it.unit}"
+    }
+
+    val productAdapter = ArrayAdapter(
+        this,
+        android.R.layout.simple_spinner_item,
+        productLabels
+    )
+
+    productAdapter.setDropDownViewResource(
+        android.R.layout.simple_spinner_dropdown_item
+    )
+
+    productSpinner.adapter = productAdapter
+
+    val quantityInput = EditText(this).apply {
+        hint = "الكمية المباعة"
+        inputType =
+            android.text.InputType.TYPE_CLASS_NUMBER or
+            android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+    }
+
+    val scanButton = Button(this).apply {
+        text = "📷 مسح باركود السلعة"
+        setOnClickListener {
+            scanBarcodeForSale(productSpinner)
+        }
+    }
+
+    val addItemButton = Button(this).apply {
+        text = "إضافة إلى الفاتورة"
+    }
+
+    val cartTitle = TextView(this).apply {
+        text = "السلع في الفاتورة"
+        textSize = 20f
+        setTextColor(Color.rgb(20, 100, 70))
+        setPadding(0, 15, 0, 10)
+    }
+
+    val cartContainer = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+    }
+
+    val cartScroll = ScrollView(this)
+    cartScroll.addView(cartContainer)
+
+    val totalText = TextView(this).apply {
+        textSize = 21f
+        setTextColor(Color.rgb(20, 100, 70))
+        gravity = Gravity.CENTER
+        setPadding(0, 15, 0, 15)
+    }
+
+    fun refreshCart() {
+
+        cartContainer.removeAllViews()
+
+        currentCart.forEachIndexed { index, item ->
+
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(5, 10, 5, 10)
+            }
+
+            val info = TextView(this).apply {
+                text =
+                    "${item.productName}\n" +
+                    "الكمية: ${item.quantity} ${item.unit}\n" +
+                    "السعر: ${item.unitPrice} دج\n" +
+                    "الإجمالي: ${item.lineTotal} دج"
+
+                textSize = 15f
+                setTextColor(Color.BLACK)
+            }
+
+            val removeButton = Button(this).apply {
+                text = "حذف"
+
+                setOnClickListener {
+                    currentCart.removeAt(index)
+                    refreshCart()
+                }
+            }
+
+            row.addView(
+                info,
+                LinearLayout.LayoutParams(
+                    0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    1f
+                )
+            )
+
+            row.addView(removeButton)
+
+            cartContainer.addView(row)
+        }
+
+        val total = currentCart.sumOf {
+            it.lineTotal
+        }
+
+        totalText.text = "الإجمالي: $total دج"
+    }
+
+    addItemButton.setOnClickListener {
+
+        if (products.isEmpty()) {
+            Toast.makeText(
+                this,
+                "لا توجد سلع مسجلة",
+                Toast.LENGTH_SHORT
+            ).show()
+            return@setOnClickListener
+        }
+
+        val selectedIndex = productSpinner.selectedItemPosition
+
+        if (selectedIndex !in products.indices) {
+            return@setOnClickListener
+        }
+
+        val quantity = quantityInput.text.toString()
+            .trim()
+            .replace(',', '.')
+            .toDoubleOrNull()
+
+        if (quantity == null || quantity <= 0) {
+            quantityInput.error = "أدخل كمية صحيحة"
+            return@setOnClickListener
+        }
+
+        val product = products[selectedIndex]
+
+        currentCart.add(
+            SaleItem(
+                productName = product.name,
+                unitPrice = product.price,
+                unit = product.unit,
+                quantity = quantity,
+                barcode = product.barcode
+            )
+        )
+
+        quantityInput.text.clear()
+        refreshCart()
+
+        Toast.makeText(
+            this,
+            "تمت إضافة السلعة إلى الفاتورة",
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    val saveButton = Button(this).apply {
+        text = "حفظ الفاتورة"
+
+        setOnClickListener {
+
+            if (currentCart.isEmpty()) {
+                Toast.makeText(
+                    this@MainActivity,
+                    "الفاتورة فارغة",
+                    Toast.LENGTH_SHORT
+                ).show()
+                return@setOnClickListener
+            }
+
+            val total = currentCart.sumOf {
+                it.lineTotal
+            }
+
+            sales.add(
+                SaleRecord(
+                    saleDate = System.currentTimeMillis(),
+                    items = currentCart.toList(),
+                    total = total
+                )
+            )
+
+            saveSales()
+
+            currentCart.clear()
+            refreshCart()
+
+            Toast.makeText(
+                this@MainActivity,
+                "تم حفظ الفاتورة بنجاح",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    root.addView(title)
+    root.addView(backButton)
+    root.addView(productSpinner)
+    root.addView(quantityInput)
+    root.addView(scanButton)
+    root.addView(addItemButton)
+    root.addView(cartTitle)
+
+    root.addView(
+        cartScroll,
+        LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            0,
+            1f
+        )
+    )
+
+    root.addView(totalText)
+    root.addView(saveButton)
+
+    setContentView(root)
+    refreshCart()
+}
 private fun scanQRCode() {
 
     val options = GmsBarcodeScannerOptions.Builder()
