@@ -1,6 +1,5 @@
 
 package com.omarjaloul.mosaedalbae
-
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ClipData
@@ -17,6 +16,8 @@ import androidx.core.content.FileProvider
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import com.google.android.gms.common.moduleinstall.ModuleInstall
+import com.google.android.gms.common.moduleinstall.ModuleInstallRequest
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
