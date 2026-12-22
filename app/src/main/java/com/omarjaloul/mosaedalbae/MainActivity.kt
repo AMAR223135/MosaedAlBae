@@ -192,7 +192,12 @@ val price = priceInput.text.toString().toIntOrNull()
                 priceInput.error = "أدخل سعراً صحيحاً"
                 return@setOnClickListener
             }
-
+if (barcode.isNotEmpty() && products.any {
+    it.barcode.equals(barcode, ignoreCase = true)
+}) {
+    barcodeInput.error = "هذا الباركود مسجل مسبقاً"
+    return@setOnClickListener
+}
             products.add(
                 Product(
                     name,
