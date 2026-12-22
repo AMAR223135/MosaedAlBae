@@ -198,14 +198,15 @@ if (barcode.isNotEmpty() && products.any {
     barcodeInput.error = "هذا الباركود مسجل مسبقاً"
     return@setOnClickListener
 }
-            products.add(
-                Product(
-                    name,
-                    price,
-                    unitSpinner.selectedItem.toString(),
-                    selectedImagePath ?: ""
-                )
-            )
+          products.add(
+    Product(
+        name,
+        price,
+        unitSpinner.selectedItem.toString(),
+        selectedImagePath ?: "",
+        barcode
+    )
+)
 
             saveProducts()
             renderProducts()
