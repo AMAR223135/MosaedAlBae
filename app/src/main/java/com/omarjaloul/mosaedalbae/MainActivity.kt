@@ -85,7 +85,10 @@ nameInput = EditText(this).apply {
     hint = "اسم السلعة أو رقم الباركود"
     textSize = 17f
 }
-
+barcodeInput = EditText(this).apply {
+    hint = "رقم الباركود"
+    textSize = 17f
+}
         val priceInput = EditText(this).apply {
             hint = "السعر بالدينار الجزائري"
             inputType = 2
