@@ -174,58 +174,92 @@ val qrButton = Button(this).apply {
             )
         )
 
-        addButton.setOnClickListener {
+       addButton.setOnClickListener {
 
-           val name = nameInput.text.toString().trim()
-val barcode = barcodeInput.text.toString().trim()
-val price = priceInput.text.toString().toIntOrNull()
+    val name = nameInput.text.toString().trim()
+    val barcode = barcodeInput.text.toString().trim()
+    val priceValue = priceInput.text.toString().toIntOrNull()
 
-            if (name.isEmpty()) {
-                nameInput.error = "أدخل اسم السلعة"
-                return@setOnClickListener
-            }
-
-            if (price == null || price <= 0) {
-                priceInput.error = "أدخل سعراً صحيحاً"
-                return@setOnClickListener
-            }
-if (barcode.isNotEmpty() && products.any {
-    it.barcode.equals(barcode, ignoreCase = true)
-}) {
-    barcodeInput.error = "هذا الباركود مسجل مسبقاً"
-    return@setOnClickListener
-}
-          products.add(
-    Product(
-        name,
-        price,
-        unitSpinner.selectedItem.toString(),
-        selectedImagePath ?: "",
-        barcode
-    )
-)
-
-            saveProducts()
-            renderProducts()
-
-            nameInput.text.clear()
-            barcodeInput.text.clear()
-            priceInput.text.clear()
-            selectedImagePath = null
-            imagePreview.setImageDrawable(null)
-
-            Toast.makeText(
-                this,
-                "تمت إضافة السلعة بنجاح",
-                Toast.LENGTH_SHORT
-            ).show()
-        }
-
-        setContentView(root)
-        renderProducts()
+    if (name.isEmpty()) {
+        nameInput.error = "أدخل اسم السلعة"
+        return@setOnClickListener
     }
 
+    if (priceValue == null || priceValue <= 0) {
+        priceInput.error = "أدخل سعراً صحيحاً"
+        return@setOnClickListener
+    }
 
+    val price = priceValue
+
+    // منع تكرار رقم الباركود
+    if (barcode.isNotEmpty() && products.any {
+        it.barcode.equals(barcode, ignoreCase = true)
+    }) {
+        barcodeInput.error = "هذا الباركود مسجل مسبقاً"
+        return@setOnClickListener
+    }
+
+    // إجراء تسجيل السلعة
+    val registerProduct = {
+
+        products.add(
+            Product(
+                name,
+                price,
+                unitSpinner.selectedItem.toString(),
+                selectedImagePath ?: "",
+                barcode
+            )
+        )
+
+        saveProducts()
+        renderProducts()
+
+        nameInput.text.clear()
+        barcodeInput.text.clear()
+        priceInput.text.clear()
+
+        selectedImagePath = null
+        imagePreview.setImageDrawable(null)
+
+        Toast.makeText(
+            this,
+            "تمت إضافة السلعة بنجاح",
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    // البحث عن سلع لها الاسم نفسه
+    val sameNameProducts = products.filter {
+        it.name.trim().equals(name, ignoreCase = true)
+    }
+
+    if (sameNameProducts.isNotEmpty()) {
+
+        val existingDetails = sameNameProducts.joinToString("\n") {
+            "• ${it.name} — ${it.price} دج / ${it.unit}"
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle("هذه السلعة مسجلة مسبقاً")
+            .setMessage(
+                "اسم السلعة: $name\n\n" +
+                "الأسعار المسجلة:\n$existingDetails\n\n" +
+                "السعر الجديد: $price دج\n\n" +
+                "هل تريد تأكيد تسجيل السلعة؟"
+            )
+            .setPositiveButton("تأكيد التسجيل") { _, _ ->
+                registerProduct()
+            }
+            .setNegativeButton("إلغاء", null)
+            .show()
+
+    } else {
+
+        registerProduct()
+    }
+}
 private fun scanQRCode() {
 
     val options = GmsBarcodeScannerOptions.Builder()
