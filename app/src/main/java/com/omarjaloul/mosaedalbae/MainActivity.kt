@@ -179,8 +179,9 @@ root.addView(addButton)
 
         addButton.setOnClickListener {
 
-            val name = nameInput.text.toString().trim()
-            val price = priceInput.text.toString().toIntOrNull()
+           val name = nameInput.text.toString().trim()
+val barcode = barcodeInput.text.toString().trim()
+val price = priceInput.text.toString().toIntOrNull()
 
             if (name.isEmpty()) {
                 nameInput.error = "أدخل اسم السلعة"
