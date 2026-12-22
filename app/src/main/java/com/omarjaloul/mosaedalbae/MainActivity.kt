@@ -28,7 +28,8 @@ data class Product(
     val name: String,
     val price: Int,
     val unit: String,
-    var imagePath: String = ""
+    var imagePath: String = "",
+    val barcode: String = ""
 )
 
 class MainActivity : Activity() {
