@@ -155,7 +155,12 @@ val qrButton = Button(this).apply {
         val addButton = Button(this).apply {
             text = "إضافة السلعة"
         }
-
+val salesButton = Button(this).apply {
+    text = "💰 تسجيل المبيعات"
+    setOnClickListener {
+        createSalesInterface()
+    }
+}
         val listTitle = TextView(this).apply {
             text = "السلع المسجلة"
             textSize = 21f
