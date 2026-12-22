@@ -39,7 +39,8 @@ class MainActivity : Activity() {
     private lateinit var imagePreview: ImageView
     private lateinit var nameInput: EditText
 
-    private var scannedBarcode: String = ""
+   private lateinit var nameInput: EditText
+private lateinit var barcodeInput: EditText
     private var selectedImagePath: String? = null
     private var pendingProductIndex: Int? = null
     private var cameraImagePath: String? = null
