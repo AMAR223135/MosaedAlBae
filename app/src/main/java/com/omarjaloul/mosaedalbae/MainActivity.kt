@@ -255,12 +255,16 @@ val qrButton = Button(this).apply {
             .setNegativeButton("إلغاء", null)
             .show()
 
-      } else {
+           } else {
 
         registerProduct()
     }
 }
+
+    setContentView(root)
+    renderProducts()
 }
+
 private fun scanQRCode() {
 
     val options = GmsBarcodeScannerOptions.Builder()
