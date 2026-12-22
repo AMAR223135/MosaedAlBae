@@ -80,7 +80,7 @@ class MainActivity : Activity() {
             setTextColor(Color.DKGRAY)
         }
 nameInput = EditText(this).apply {
-    hint = "اسم السلعة أو رقم الباركود"
+   hint = "اسم السلعة"
     textSize = 17f
 }
 barcodeInput = EditText(this).apply {
