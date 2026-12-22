@@ -562,11 +562,16 @@ private fun scanQRCode() {
                 showImage(image, product.imagePath)
             }
 
-            val info = TextView(this).apply {
-                text = "${product.name}\n${product.price} دج / ${product.unit}"
-                textSize = 16f
-                setTextColor(Color.BLACK)
-            }
+          val info = TextView(this).apply {
+    text = "${product.name}\n" +
+           "${product.price} دج / ${product.unit}" +
+           if (product.barcode.isNotEmpty())
+               "\nالباركود: ${product.barcode}"
+           else ""
+
+    textSize = 16f
+    setTextColor(Color.BLACK)
+}
 
             val changeImageButton = Button(this).apply {
                 text = "الصورة"
