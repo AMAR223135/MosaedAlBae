@@ -711,12 +711,13 @@ private fun scanQRCode() {
                 val obj = array.getJSONObject(i)
 
                 products.add(
-                    Product(
-                        obj.getString("name"),
-                        obj.getInt("price"),
-                        obj.getString("unit"),
-                        obj.optString("imagePath", "")
-                    )
+                   Product(
+    obj.getString("name"),
+    obj.getInt("price"),
+    obj.getString("unit"),
+    obj.optString("imagePath", ""),
+    obj.optString("barcode", "")
+)
                 )
             }
 
