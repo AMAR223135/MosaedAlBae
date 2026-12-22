@@ -533,6 +533,114 @@ private fun createSalesInterface() {
     setContentView(root)
     refreshCart()
 }
+private fun scanBarcodeForSale(productSpinner: Spinner) {
+
+    if (products.isEmpty()) {
+        Toast.makeText(
+            this,
+            "لا توجد سلع مسجلة",
+            Toast.LENGTH_SHORT
+        ).show()
+        return
+    }
+
+    val options = GmsBarcodeScannerOptions.Builder()
+        .setBarcodeFormats(
+            Barcode.FORMAT_QR_CODE,
+            Barcode.FORMAT_EAN_13,
+            Barcode.FORMAT_EAN_8,
+            Barcode.FORMAT_UPC_A,
+            Barcode.FORMAT_UPC_E,
+            Barcode.FORMAT_CODE_128,
+            Barcode.FORMAT_CODE_39,
+            Barcode.FORMAT_CODE_93,
+            Barcode.FORMAT_ITF
+        )
+        .build()
+
+    val scanner = GmsBarcodeScanning.getClient(this, options)
+    val moduleInstallClient = ModuleInstall.getClient(this)
+
+    moduleInstallClient.areModulesAvailable(scanner)
+        .addOnSuccessListener { availability ->
+
+            if (availability.areModulesAvailable()) {
+
+                scanner.startScan()
+                    .addOnSuccessListener { barcode ->
+
+                        val result = barcode.rawValue
+
+                        if (!result.isNullOrBlank()) {
+
+                            val index = products.indexOfFirst {
+                                it.barcode.equals(
+                                    result,
+                                    ignoreCase = true
+                                )
+                            }
+
+                            if (index >= 0) {
+
+                                productSpinner.setSelection(index)
+
+                                Toast.makeText(
+                                    this,
+                                    "تم اختيار: ${products[index].name}",
+                                    Toast.LENGTH_LONG
+                                ).show()
+
+                            } else {
+
+                                AlertDialog.Builder(this)
+                                    .setTitle("السلعة غير موجودة")
+                                    .setMessage(
+                                        "هذا الباركود غير مسجل ضمن السلع."
+                                    )
+                                    .setPositiveButton("موافق", null)
+                                    .show()
+                            }
+                        }
+                    }
+                    .addOnFailureListener { e ->
+                        Toast.makeText(
+                            this,
+                            "تعذر المسح: ${e.message}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+
+            } else {
+
+                val request = ModuleInstallRequest.newBuilder()
+                    .addApi(scanner)
+                    .build()
+
+                moduleInstallClient.installModules(request)
+                    .addOnSuccessListener {
+                        Toast.makeText(
+                            this,
+                            "تم تثبيت مكوّن الماسح، اضغط المسح مرة أخرى",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                    .addOnFailureListener { e ->
+                        Toast.makeText(
+                            this,
+                            "تعذر تثبيت الماسح: ${e.message}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+            }
+        }
+        .addOnFailureListener { e ->
+            Toast.makeText(
+                this,
+                "تعذر تشغيل الماسح: ${e.message}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+}
 private fun scanQRCode() {
 
     val options = GmsBarcodeScannerOptions.Builder()
