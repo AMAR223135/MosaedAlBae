@@ -31,7 +31,22 @@ data class Product(
     var imagePath: String = "",
     val barcode: String = ""
 )
+data class SaleItem(
+    val productName: String,
+    val unitPrice: Int,
+    val unit: String,
+    val quantity: Double,
+    val barcode: String = ""
+) {
+    val lineTotal: Double
+        get() = unitPrice * quantity
+}
 
+data class SaleRecord(
+    val saleDate: Long,
+    val items: List<SaleItem>,
+    val total: Double
+)
 class MainActivity : Activity() {
 
     private val products = mutableListOf<Product>()
