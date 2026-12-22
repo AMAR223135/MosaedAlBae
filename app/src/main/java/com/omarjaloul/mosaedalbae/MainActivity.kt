@@ -1099,7 +1099,86 @@ private fun scanQRCode() {
             // Ignore file deletion errors
         }
     }
+private fun saveSales() {
 
+    val array = JSONArray()
+
+    sales.forEach { sale ->
+
+        val saleObject = JSONObject()
+
+        saleObject.put("saleDate", sale.saleDate)
+        saleObject.put("total", sale.total)
+
+        val itemsArray = JSONArray()
+
+        sale.items.forEach { item ->
+
+            val itemObject = JSONObject()
+
+            itemObject.put("productName", item.productName)
+            itemObject.put("unitPrice", item.unitPrice)
+            itemObject.put("unit", item.unit)
+            itemObject.put("quantity", item.quantity)
+            itemObject.put("barcode", item.barcode)
+
+            itemsArray.put(itemObject)
+        }
+
+        saleObject.put("items", itemsArray)
+        array.put(saleObject)
+    }
+
+    getSharedPreferences("sales", MODE_PRIVATE)
+        .edit()
+        .putString("records", array.toString())
+        .apply()
+}
+
+private fun loadSales() {
+
+    val data = getSharedPreferences("sales", MODE_PRIVATE)
+        .getString("records", "[]") ?: "[]"
+
+    try {
+
+        val array = JSONArray(data)
+
+        for (i in 0 until array.length()) {
+
+            val saleObject = array.getJSONObject(i)
+            val itemsArray = saleObject.getJSONArray("items")
+
+            val items = mutableListOf<SaleItem>()
+
+            for (j in 0 until itemsArray.length()) {
+
+                val itemObject = itemsArray.getJSONObject(j)
+
+                items.add(
+                    SaleItem(
+                        productName = itemObject.getString("productName"),
+                        unitPrice = itemObject.getInt("unitPrice"),
+                        unit = itemObject.getString("unit"),
+                        quantity = itemObject.getDouble("quantity"),
+                        barcode = itemObject.optString("barcode", "")
+                    )
+                )
+            }
+
+            sales.add(
+                SaleRecord(
+                    saleDate = saleObject.getLong("saleDate"),
+                    items = items,
+                    total = saleObject.getDouble("total")
+                )
+            )
+        }
+
+    } catch (e: Exception) {
+        sales.clear()
+    }
+}
     private fun saveProducts() {
 
         val array = JSONArray()
