@@ -232,52 +232,77 @@ private fun scanQRCode() {
 
     val scanner = GmsBarcodeScanning.getClient(this, options)
 
-    scanner.startScan()
-        .addOnSuccessListener { barcode ->
+    val moduleInstallClient = ModuleInstall.getClient(this)
 
-            val result = barcode.rawValue
+    moduleInstallClient.areModulesAvailable(scanner)
+        .addOnSuccessListener { availability ->
 
-            if (!result.isNullOrBlank()) {
+            if (availability.areModulesAvailable()) {
 
-                scannedBarcode = result
+                scanner.startScan()
+                    .addOnSuccessListener { barcode ->
 
-                nameInput.setText(result)
-                nameInput.setSelection(nameInput.text.length)
+                        val result = barcode.rawValue
 
-                Toast.makeText(
-                    this,
-                    "تم إدخال الرمز تلقائياً، أدخل السعر والوحدة",
-                    Toast.LENGTH_LONG
-                ).show()
+                        if (!result.isNullOrBlank()) {
+
+                            scannedBarcode = result
+
+                            nameInput.setText(result)
+                            nameInput.setSelection(nameInput.text.length)
+
+                            Toast.makeText(
+                                this,
+                                "تم إدخال الرمز تلقائياً",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                    .addOnCanceledListener {
+                        Toast.makeText(
+                            this,
+                            "تم إلغاء المسح",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                    .addOnFailureListener { e ->
+                        AlertDialog.Builder(this)
+                            .setTitle("خطأ في الماسح")
+                            .setMessage(e.toString())
+                            .setPositiveButton("موافق", null)
+                            .show()
+                    }
 
             } else {
 
-                Toast.makeText(
-                    this,
-                    "لم يتم العثور على محتوى في الرمز",
-                    Toast.LENGTH_SHORT
-                ).show()
+                val request = ModuleInstallRequest.newBuilder()
+                    .addApi(scanner)
+                    .build()
+
+                moduleInstallClient.installModules(request)
+                    .addOnSuccessListener {
+                        Toast.makeText(
+                            this,
+                            "بدأ تنزيل مكوّن الماسح. انتظر اكتمال التنزيل ثم اضغط زر المسح مرة أخرى.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                    .addOnFailureListener { e ->
+                        AlertDialog.Builder(this)
+                            .setTitle("تعذر تثبيت الماسح")
+                            .setMessage(e.toString())
+                            .setPositiveButton("موافق", null)
+                            .show()
+                    }
             }
         }
-        .addOnCanceledListener {
-            Toast.makeText(
-                this,
-                "تم إلغاء المسح",
-                Toast.LENGTH_SHORT
-            ).show()
+        .addOnFailureListener { e ->
+            AlertDialog.Builder(this)
+                .setTitle("تعذر التحقق من الماسح")
+                .setMessage(e.toString())
+                .setPositiveButton("موافق", null)
+                .show()
         }
-       .addOnFailureListener { e ->
-
-    e.printStackTrace()
-
-    AlertDialog.Builder(this)
-        .setTitle("خطأ في ماسح الباركود")
-        .setMessage(
-            "${e.javaClass.simpleName}\n\n${e.message}"
-        )
-        .setPositiveButton("موافق", null)
-        .show()
-}
 }
     private fun openCamera() {
 
