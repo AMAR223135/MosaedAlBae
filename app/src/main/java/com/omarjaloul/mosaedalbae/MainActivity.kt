@@ -243,7 +243,6 @@ private fun scanQRCode() {
         .build()
 
     val scanner = GmsBarcodeScanning.getClient(this, options)
-
     val moduleInstallClient = ModuleInstall.getClient(this)
 
     moduleInstallClient.areModulesAvailable(scanner)
@@ -256,36 +255,51 @@ private fun scanQRCode() {
 
                         val result = barcode.rawValue
 
-                       if (!result.isNullOrBlank()) {
+                        if (!result.isNullOrBlank()) {
 
-    barcodeInput.setText(result)
-    barcodeInput.setSelection(barcodeInput.text.length)
+                            barcodeInput.setText(result)
+                            barcodeInput.setSelection(
+                                barcodeInput.text.length
+                            )
 
-    val matchingProduct = products.firstOrNull {
-        it.barcode.equals(result, ignoreCase = true)
-    }
+                            val matchingProduct = products.firstOrNull {
+                                it.barcode.equals(
+                                    result,
+                                    ignoreCase = true
+                                )
+                            }
 
-    if (matchingProduct != null) {
+                            if (matchingProduct != null) {
 
-        AlertDialog.Builder(this)
-            .setTitle("تم العثور على السلعة")
-            .setMessage(
-                "اسم السلعة: ${matchingProduct.name}\n" +
-                "السعر: ${matchingProduct.price} دج\n" +
-                "الوحدة: ${matchingProduct.unit}\n" +
-                "الباركود: ${matchingProduct.barcode}"
-            )
-            .setPositiveButton("موافق", null)
-            .show()
+                                AlertDialog.Builder(this)
+                                    .setTitle("تم العثور على السلعة")
+                                    .setMessage(
+                                        "اسم السلعة: ${matchingProduct.name}\n" +
+                                        "السعر: ${matchingProduct.price} دج\n" +
+                                        "الوحدة: ${matchingProduct.unit}\n" +
+                                        "الباركود: ${matchingProduct.barcode}"
+                                    )
+                                    .setPositiveButton("موافق", null)
+                                    .show()
 
-    } else {
+                            } else {
 
-        Toast.makeText(
-            this,
-            "هذا الباركود غير مسجل، يمكنك إضافة السلعة",
-            Toast.LENGTH_LONG
-        ).show()
-    }
+                                Toast.makeText(
+                                    this,
+                                    "هذا الباركود غير مسجل، يمكنك إضافة السلعة",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+
+                        } else {
+
+                            Toast.makeText(
+                                this,
+                                "لم يتم العثور على محتوى في الرمز",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
                     .addOnCanceledListener {
                         Toast.makeText(
                             this,
@@ -311,7 +325,7 @@ private fun scanQRCode() {
                     .addOnSuccessListener {
                         Toast.makeText(
                             this,
-                            "بدأ تنزيل مكوّن الماسح. انتظر اكتمال التنزيل ثم اضغط زر المسح مرة أخرى.",
+                            "تم تثبيت مكوّن الماسح، اضغط زر المسح مرة أخرى",
                             Toast.LENGTH_LONG
                         ).show()
                     }
