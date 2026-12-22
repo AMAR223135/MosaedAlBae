@@ -212,6 +212,7 @@ if (barcode.isNotEmpty() && products.any {
             renderProducts()
 
             nameInput.text.clear()
+            barcodeInput.text.clear()
             priceInput.text.clear()
             selectedImagePath = null
             imagePreview.setImageDrawable(null)
