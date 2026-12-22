@@ -769,6 +769,33 @@ private fun scanBarcodeForSale(productSpinner: Spinner) {
         return
     }
 
+    startGoogleBarcodeScan { result ->
+
+        val index = products.indexOfFirst {
+            it.barcode.equals(result, ignoreCase = true)
+        }
+
+        if (index >= 0) {
+
+            productSpinner.setSelection(index)
+
+            Toast.makeText(
+                this,
+                "تم اختيار: ${products[index].name}",
+                Toast.LENGTH_LONG
+            ).show()
+
+        } else {
+
+            AlertDialog.Builder(this)
+                .setTitle("السلعة غير موجودة")
+                .setMessage("هذا الباركود غير مسجل ضمن السلع.")
+                .setPositiveButton("موافق", null)
+                .show()
+        }
+    }
+}
+
     val options = GmsBarcodeScannerOptions.Builder()
         .setBarcodeFormats(
             Barcode.FORMAT_QR_CODE,
