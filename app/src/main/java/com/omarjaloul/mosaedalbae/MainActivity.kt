@@ -615,6 +615,149 @@ private fun showSaleDetails(
         .setPositiveButton("رجوع", null)
         .show()
 }
+private fun startGoogleBarcodeScan(
+    onBarcodeRead: (String) -> Unit
+) {
+
+    val options = GmsBarcodeScannerOptions.Builder()
+        .setBarcodeFormats(
+            Barcode.FORMAT_QR_CODE,
+            Barcode.FORMAT_EAN_13,
+            Barcode.FORMAT_EAN_8,
+            Barcode.FORMAT_UPC_A,
+            Barcode.FORMAT_UPC_E,
+            Barcode.FORMAT_CODE_128,
+            Barcode.FORMAT_CODE_39,
+            Barcode.FORMAT_CODE_93,
+            Barcode.FORMAT_ITF
+        )
+        .build()
+
+    val scanner = GmsBarcodeScanning.getClient(this, options)
+    val client = ModuleInstall.getClient(this)
+
+    fun openScanner() {
+
+        scanner.startScan()
+            .addOnSuccessListener { barcode ->
+
+                val result = barcode.rawValue
+
+                if (!result.isNullOrBlank()) {
+                    onBarcodeRead(result)
+                } else {
+                    Toast.makeText(
+                        this,
+                        "لم يتم العثور على محتوى في الرمز",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+            .addOnCanceledListener {
+                Toast.makeText(
+                    this,
+                    "تم إلغاء المسح",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            .addOnFailureListener { e ->
+                AlertDialog.Builder(this)
+                    .setTitle("خطأ في الماسح")
+                    .setMessage(e.toString())
+                    .setPositiveButton("موافق", null)
+                    .show()
+            }
+    }
+
+    client.areModulesAvailable(scanner)
+        .addOnSuccessListener { availability ->
+
+            if (availability.areModulesAvailable()) {
+
+                openScanner()
+
+            } else {
+
+                val listener = object : InstallStatusListener {
+
+                    override fun onInstallStatusUpdated(
+                        update: ModuleInstallStatusUpdate
+                    ) {
+
+                        when (update.installState) {
+
+                            ModuleInstallStatusUpdate.InstallState.STATE_COMPLETED -> {
+
+                                client.unregisterListener(this)
+
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    "اكتمل تثبيت الماسح، جارٍ فتح الكاميرا",
+                                    Toast.LENGTH_LONG
+                                ).show()
+
+                                openScanner()
+                            }
+
+                            ModuleInstallStatusUpdate.InstallState.STATE_FAILED -> {
+
+                                client.unregisterListener(this)
+
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    "فشل تثبيت مكوّن الماسح",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+
+                            ModuleInstallStatusUpdate.InstallState.STATE_CANCELED -> {
+
+                                client.unregisterListener(this)
+                            }
+                        }
+                    }
+                }
+
+                val request = ModuleInstallRequest.newBuilder()
+                    .addApi(scanner)
+                    .setListener(listener)
+                    .build()
+
+                client.installModules(request)
+                    .addOnSuccessListener { response ->
+
+                        if (response.areModulesAlreadyInstalled()) {
+
+                            openScanner()
+
+                        } else {
+
+                            Toast.makeText(
+                                this,
+                                "جارٍ تنزيل مكوّن الماسح، انتظر اكتمال التثبيت",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                    .addOnFailureListener { e ->
+
+                        Toast.makeText(
+                            this,
+                            "تعذر تثبيت الماسح: ${e.message}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+            }
+        }
+        .addOnFailureListener { e ->
+
+            Toast.makeText(
+                this,
+                "تعذر التحقق من الماسح: ${e.message}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+}
 private fun scanBarcodeForSale(productSpinner: Spinner) {
 
     if (products.isEmpty()) {
