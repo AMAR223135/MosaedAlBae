@@ -289,7 +289,7 @@ val salesButton = Button(this).apply {
     }
 }
 val developerLabel = TextView(this).apply {
-    text = "تطوير وبرمجة: عمر جلول"
+    text = "تطوير وبرمجة: بوضباف عمر جلول التل ملوزة"
     textSize = 12f
     gravity = Gravity.CENTER
     setTextColor(Color.GRAY)
