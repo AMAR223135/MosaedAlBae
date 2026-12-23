@@ -1242,11 +1242,12 @@ private fun loadSales() {
             }
 
             sales.add(
-                SaleRecord(
-                    saleDate = saleObject.getLong("saleDate"),
-                    items = items,
-                    total = saleObject.getDouble("total")
-                )
+             SaleRecord(
+    saleDate = saleObject.getLong("saleDate"),
+    items = items,
+    total = saleObject.getDouble("total"),
+    ownerName = saleObject.optString("ownerName", "")
+)
             )
         }
 
