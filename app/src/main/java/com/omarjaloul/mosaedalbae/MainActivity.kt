@@ -1183,6 +1183,7 @@ private fun saveSales() {
 
         saleObject.put("saleDate", sale.saleDate)
         saleObject.put("total", sale.total)
+        saleObject.put("ownerName", sale.ownerName)
 
         val itemsArray = JSONArray()
 
