@@ -597,14 +597,15 @@ private fun showSalesHistory() {
     val sortedSales = sales.withIndex()
         .sortedByDescending { it.value.saleDate }
 
-    val invoiceLabels = sortedSales.map { entry ->
+  val invoiceLabels = sortedSales.map { entry ->
 
-        val sale = entry.value
+    val sale = entry.value
 
-        "فاتورة رقم ${entry.index + 1}\n" +
-"صاحب الفاتورة: ${sale.ownerName}\n" +
-"${dateFormat.format(java.util.Date(sale.saleDate))}\n" +
-"الإجمالي: ${sale.total} دج"
+    "فاتورة رقم ${entry.index + 1}\n" +
+    "صاحب الفاتورة: ${sale.ownerName}\n" +
+    "${dateFormat.format(java.util.Date(sale.saleDate))}\n" +
+    "الإجمالي: ${sale.total} دج"
+}
     AlertDialog.Builder(this)
         .setTitle("الفواتير المحفوظة")
         .setItems(invoiceLabels.toTypedArray()) { _, position ->
