@@ -634,8 +634,10 @@ private fun showSalesHistory() {
 private fun showSaleDetails(
     sale: SaleRecord,
     invoiceNumber: Int,
+    saleIndex: Int,
     dateFormat: java.text.SimpleDateFormat
-) {
+)
+    {
 
     val details = StringBuilder()
 
