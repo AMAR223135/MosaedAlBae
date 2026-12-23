@@ -288,7 +288,15 @@ val salesButton = Button(this).apply {
         registerProduct()
     }
 }
+val developerLabel = TextView(this).apply {
+    text = "تطوير وبرمجة: عمر جلول"
+    textSize = 12f
+    gravity = Gravity.CENTER
+    setTextColor(Color.GRAY)
+    setPadding(0, 8, 0, 0)
+}
 
+root.addView(developerLabel)
     setContentView(root)
     renderProducts()
 }
