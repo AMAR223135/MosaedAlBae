@@ -479,24 +479,80 @@ val historyButton = Button(this).apply {
         ).show()
     }
 
-    val saveButton = Button(this).apply {
-        text = "حفظ الفاتورة"
+  val saveButton = Button(this).apply {
+    text = "حفظ الفاتورة"
 
-        setOnClickListener {
+    setOnClickListener {
 
-            if (currentCart.isEmpty()) {
-                Toast.makeText(
-                    this@MainActivity,
-                    "الفاتورة فارغة",
-                    Toast.LENGTH_SHORT
-                ).show()
-                return@setOnClickListener
+        if (currentCart.isEmpty()) {
+            Toast.makeText(
+                this@MainActivity,
+                "الفاتورة فارغة",
+                Toast.LENGTH_SHORT
+            ).show()
+        } else {
+
+            val ownerInput = EditText(this@MainActivity).apply {
+                hint = "أدخل اسم صاحب الفاتورة"
+                setSingleLine(true)
             }
 
-            val total = currentCart.sumOf {
-                it.lineTotal
+            val dialog = AlertDialog.Builder(this@MainActivity)
+                .setTitle("حفظ الفاتورة")
+                .setMessage("ما اسم صاحب الفاتورة؟")
+                .setView(ownerInput)
+                .setPositiveButton("حفظ", null)
+                .setNegativeButton("إلغاء", null)
+                .create()
+
+            dialog.setOnShowListener {
+
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                    .setOnClickListener {
+
+                        val ownerName =
+                            ownerInput.text.toString().trim()
+
+                        if (ownerName.isEmpty()) {
+
+                            ownerInput.error =
+                                "أدخل اسم صاحب الفاتورة"
+
+                        } else {
+
+                            val total = currentCart.sumOf {
+                                it.lineTotal
+                            }
+
+                            sales.add(
+                                SaleRecord(
+                                    saleDate = System.currentTimeMillis(),
+                                    items = currentCart.toList(),
+                                    total = total,
+                                    ownerName = ownerName
+                                )
+                            )
+
+                            saveSales()
+
+                            currentCart.clear()
+                            refreshCart()
+
+                            dialog.dismiss()
+
+                            Toast.makeText(
+                                this@MainActivity,
+                                "تم حفظ الفاتورة بنجاح",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
             }
 
+            dialog.show()
+        }
+    }
+}
             sales.add(
                 SaleRecord(
                     saleDate = System.currentTimeMillis(),
