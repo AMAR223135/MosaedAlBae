@@ -622,10 +622,9 @@ private fun showSalesHistory() {
         val sale = entry.value
 
         "فاتورة رقم ${entry.index + 1}\n" +
-        "${dateFormat.format(java.util.Date(sale.saleDate))}\n" +
-        "الإجمالي: ${sale.total} دج"
-    }
-
+"صاحب الفاتورة: ${sale.ownerName}\n" +
+"${dateFormat.format(java.util.Date(sale.saleDate))}\n" +
+"الإجمالي: ${sale.total} دج"
     AlertDialog.Builder(this)
         .setTitle("الفواتير المحفوظة")
         .setItems(invoiceLabels.toTypedArray()) { _, position ->
