@@ -574,7 +574,15 @@ val historyButton = Button(this).apply {
 
     root.addView(totalText)
     root.addView(saveButton)
+val developerLabel = TextView(this).apply {
+    text = "تطوير وبرمجة: بوضياف عمر جلول"
+    textSize = 12f
+    gravity = Gravity.CENTER
+    setTextColor(Color.GRAY)
+    setPadding(0, 8, 0, 0)
+}
 
+root.addView(developerLabel)
     setContentView(root)
     refreshCart()
 }
