@@ -650,6 +650,7 @@ private fun showSaleDetails(
     val details = StringBuilder()
 
     details.append("رقم الفاتورة: $invoiceNumber\n")
+    details.append("صاحب الفاتورة: ${sale.ownerName}\n")
     details.append(
         "التاريخ: ${dateFormat.format(java.util.Date(sale.saleDate))}\n\n"
     )
