@@ -658,11 +658,33 @@ private fun showSaleDetails(
     details.append("----------------------\n")
     details.append("الإجمالي النهائي: ${sale.total} دج")
 
-    AlertDialog.Builder(this)
-        .setTitle("تفاصيل الفاتورة")
-        .setMessage(details.toString())
-        .setPositiveButton("رجوع", null)
-        .show()
+ AlertDialog.Builder(this)
+    .setTitle("تفاصيل الفاتورة")
+    .setMessage(details.toString())
+    .setPositiveButton("رجوع", null)
+    .setNegativeButton("حذف الفاتورة") { _, _ ->
+
+        AlertDialog.Builder(this)
+            .setTitle("تأكيد الحذف")
+            .setMessage("هل أنت متأكد من حذف هذه الفاتورة؟")
+            .setPositiveButton("نعم، احذف") { _, _ ->
+
+                sales.removeAt(saleIndex)
+
+                saveSales()
+
+                Toast.makeText(
+                    this,
+                    "تم حذف الفاتورة بنجاح",
+                    Toast.LENGTH_SHORT
+                ).show()
+
+                showSalesHistory()
+            }
+            .setNegativeButton("إلغاء", null)
+            .show()
+    }
+    .show()
 }
 private fun startGoogleBarcodeScan(
     onBarcodeRead: (String) -> Unit
