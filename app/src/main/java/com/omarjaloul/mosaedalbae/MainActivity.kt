@@ -553,27 +553,7 @@ val historyButton = Button(this).apply {
         }
     }
 }
-            sales.add(
-                SaleRecord(
-                    saleDate = System.currentTimeMillis(),
-                    items = currentCart.toList(),
-                    total = total
-                )
-            )
-
-            saveSales()
-
-            currentCart.clear()
-            refreshCart()
-
-            Toast.makeText(
-                this@MainActivity,
-                "تم حفظ الفاتورة بنجاح",
-                Toast.LENGTH_LONG
-            ).show()
-        }
-    }
-
+        
     root.addView(title)
     root.addView(backButton)
     root.addView(historyButton)
