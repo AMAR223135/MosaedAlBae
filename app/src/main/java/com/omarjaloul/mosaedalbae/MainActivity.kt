@@ -620,11 +620,12 @@ private fun showSalesHistory() {
 
             val entry = sortedSales[position]
 
-            showSaleDetails(
-                entry.value,
-                entry.index + 1,
-                dateFormat
-            )
+          showSaleDetails(
+    entry.value,
+    entry.index + 1,
+    entry.index,
+    dateFormat
+)
         }
         .setNegativeButton("إغلاق", null)
         .show()
