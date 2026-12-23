@@ -47,7 +47,8 @@ data class SaleItem(
 data class SaleRecord(
     val saleDate: Long,
     val items: List<SaleItem>,
-    val total: Double
+    val total: Double,
+    val ownerName: String = ""
 )
 class MainActivity : Activity() {
 
