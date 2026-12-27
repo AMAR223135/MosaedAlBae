@@ -69,6 +69,8 @@ class MainActivity : Activity() {
     companion object {
         private const val CAMERA_REQUEST = 101
         private const val GALLERY_REQUEST = 102
+        private const val BACKUP_REQUEST = 103
+        private const val RESTORE_REQUEST = 104
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
