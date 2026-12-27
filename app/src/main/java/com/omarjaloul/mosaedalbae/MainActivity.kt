@@ -152,6 +152,14 @@ barcodeInput = EditText(this).apply {
         }
 val qrButton = Button(this).apply {
     text = "📷 مسح QR Code"
+    textSize = 18f
+    setTextColor(Color.WHITE)
+    setBackgroundTintList(
+        android.content.res.ColorStateList.valueOf(
+            Color.rgb(35, 100, 180)
+        )
+    )
+    setPadding(20, 16, 20, 16)
     setOnClickListener {
         scanQRCode()
     }
