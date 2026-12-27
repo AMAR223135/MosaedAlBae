@@ -232,13 +232,7 @@ val salesButton = Button(this).apply {
         )
 
        addButton.setOnClickListener {
-nameRow.addView(
-    addButton,
-    LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.WRAP_CONTENT,
-        LinearLayout.LayoutParams.WRAP_CONTENT
-    )
-)
+
     val name = nameInput.text.toString().trim()
     val barcode = barcodeInput.text.toString().trim()
     val priceValue = priceInput.text.toString().toIntOrNull()
