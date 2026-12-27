@@ -210,6 +210,21 @@ val salesButton = Button(this).apply {
         createSalesInterface()
     }
 }
+val backupButton = Button(this).apply {
+    text = "💾 حفظ قائمة السلع"
+    textSize = 17f
+    setOnClickListener {
+        openBackupPicker()
+    }
+}
+
+val restoreButton = Button(this).apply {
+    text = "📂 استيراد قائمة السلع"
+    textSize = 17f
+    setOnClickListener {
+        openRestorePicker()
+    }
+}
         val listTitle = TextView(this).apply {
             text = "السلع المسجلة"
             textSize = 21f
