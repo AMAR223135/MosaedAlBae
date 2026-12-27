@@ -210,21 +210,6 @@ val salesButton = Button(this).apply {
         )
 
        addButton.setOnClickListener {
-val nameRow = LinearLayout(this).apply {
-    orientation = LinearLayout.HORIZONTAL
-    gravity = Gravity.CENTER_VERTICAL
-    layoutDirection = View.LAYOUT_DIRECTION_RTL
-}
-
-nameRow.addView(
-    nameInput,
-    LinearLayout.LayoutParams(
-        0,
-        LinearLayout.LayoutParams.WRAP_CONTENT,
-        1f
-    )
-)
-
 nameRow.addView(
     addButton,
     LinearLayout.LayoutParams(
