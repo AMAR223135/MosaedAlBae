@@ -1024,46 +1024,89 @@ private fun scanQRCode() {
     }
 
     @Deprecated("Using activity result for camera and gallery")
-    override fun onActivityResult(
-        requestCode: Int,
-        resultCode: Int,
-        data: Intent?
-    ) {
-        super.onActivityResult(requestCode, resultCode, data)
+   
+override fun onActivityResult(
+    requestCode: Int,
+    resultCode: Int,
+    data: Intent?
+) {
+    super.onActivityResult(requestCode, resultCode, data)
 
-        if (requestCode == CAMERA_REQUEST) {
+    if (requestCode == CAMERA_REQUEST) {
+        val path = cameraImagePath
+        cameraImagePath = null
 
-            val path = cameraImagePath
-            cameraImagePath = null
-
-            if (resultCode == Activity.RESULT_OK &&
-                path != null &&
-                File(path).exists()
-            ) {
-                applySelectedImage(path)
-            } else {
-                path?.let { File(it).delete() }
-            }
-        }
-
-        if (requestCode == GALLERY_REQUEST &&
-            resultCode == Activity.RESULT_OK
+        if (resultCode == Activity.RESULT_OK &&
+            path != null &&
+            File(path).exists()
         ) {
-            val uri = data?.data ?: return
+            applySelectedImage(path)
+        } else {
+            path?.let { File(it).delete() }
+        }
+    }
 
+    if (requestCode == GALLERY_REQUEST &&
+        resultCode == Activity.RESULT_OK
+    ) {
+        val uri = data?.data ?: return
+
+        try {
+            val path = copyGalleryImage(uri)
+            applySelectedImage(path)
+        } catch (e: Exception) {
+            Toast.makeText(
+                this,
+                "تعذر حفظ الصورة",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    if (requestCode == BACKUP_REQUEST &&
+        resultCode == Activity.RESULT_OK
+    ) {
+        val uri = data?.data
+        if (uri != null) {
             try {
-                val path = copyGalleryImage(uri)
-                applySelectedImage(path)
-
+                createBackup(uri)
             } catch (e: Exception) {
                 Toast.makeText(
                     this,
-                    "تعذر حفظ الصورة",
-                    Toast.LENGTH_SHORT
+                    "تعذر إنشاء النسخة الاحتياطية: ${e.message}",
+                    Toast.LENGTH_LONG
                 ).show()
             }
         }
     }
+
+    if (requestCode == RESTORE_REQUEST &&
+        resultCode == Activity.RESULT_OK
+    ) {
+        val uri = data?.data
+        if (uri != null) {
+            AlertDialog.Builder(this)
+                .setTitle("استيراد قائمة السلع")
+                .setMessage(
+                    "سيتم استبدال قائمة السلع الحالية بالقائمة الموجودة في النسخة الاحتياطية. لن تتغير المبيعات والفواتير. هل تريد المتابعة؟"
+                )
+                .setPositiveButton("استيراد") { _, _ ->
+                    try {
+                        restoreBackup(uri)
+                    } catch (e: Exception) {
+                        Toast.makeText(
+                            this,
+                            "تعذر استيراد النسخة: ${e.message}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+                .setNegativeButton("إلغاء", null)
+                .show()
+        }
+    }
+}
+
 
     private fun copyGalleryImage(uri: Uri): String {
 
