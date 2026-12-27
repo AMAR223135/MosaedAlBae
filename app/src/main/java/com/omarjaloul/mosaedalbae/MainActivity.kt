@@ -189,7 +189,7 @@ val salesButton = Button(this).apply {
 
         root.addView(title)
         root.addView(subtitle)
-        root.addView(nameInput)
+        root.addView(nameRow)
         root.addView(barcodeInput)
         root.addView(priceInput)
         root.addView(unitSpinner)
