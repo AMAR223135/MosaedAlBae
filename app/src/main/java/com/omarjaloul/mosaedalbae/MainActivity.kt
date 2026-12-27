@@ -168,18 +168,26 @@ val qrButton = Button(this).apply {
     )
     setPadding(12, 8, 12, 8)
 }
-val nameRow = LinearLayout(this).apply {
+val priceRow = LinearLayout(this).apply {
     orientation = LinearLayout.HORIZONTAL
     gravity = Gravity.CENTER_VERTICAL
     layoutDirection = View.LAYOUT_DIRECTION_RTL
 }
 
-nameRow.addView(
-    nameInput,
+priceRow.addView(
+    priceInput,
     LinearLayout.LayoutParams(
         0,
         LinearLayout.LayoutParams.WRAP_CONTENT,
         1f
+    )
+)
+
+priceRow.addView(
+    addButton,
+    LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.WRAP_CONTENT,
+        LinearLayout.LayoutParams.WRAP_CONTENT
     )
 )
 nameRow.addView(
@@ -211,9 +219,9 @@ val salesButton = Button(this).apply {
 
         root.addView(title)
         root.addView(subtitle)
-        root.addView(nameRow)
+       root.addView(nameInput)
         root.addView(barcodeInput)
-        root.addView(priceInput)
+        root.addView(priceRow) 
         root.addView(unitSpinner)
         root.addView(imagePreview)
        root.addView(cameraButton)
