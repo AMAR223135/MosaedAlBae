@@ -156,9 +156,17 @@ val qrButton = Button(this).apply {
         scanQRCode()
     }
 }
-        val addButton = Button(this).apply {
-            text = "إضافة السلعة"
-        }
+       val addButton = Button(this).apply {
+    text = "➕ إضافة"
+    textSize = 15f
+    setTextColor(Color.WHITE)
+    setBackgroundTintList(
+        android.content.res.ColorStateList.valueOf(
+            Color.rgb(20, 130, 75)
+        )
+    )
+    setPadding(12, 8, 12, 8)
+}
 val salesButton = Button(this).apply {
     text = "💰 تسجيل المبيعات"
     setOnClickListener {
