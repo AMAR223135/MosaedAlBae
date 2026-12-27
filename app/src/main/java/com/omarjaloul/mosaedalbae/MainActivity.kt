@@ -225,13 +225,6 @@ val salesButton = Button(this).apply {
             )
         )
 
-nameRow.addView(
-    addButton,
-    LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.WRAP_CONTENT,
-        LinearLayout.LayoutParams.WRAP_CONTENT
-    )
-)
        addButton.setOnClickListener {
 nameRow.addView(
     addButton,
