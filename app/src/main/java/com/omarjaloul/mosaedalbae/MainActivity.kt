@@ -250,6 +250,8 @@ val restoreButton = Button(this).apply {
        root.addView(galleryButton)
        root.addView(qrButton)
         root.addView(salesButton)
+        root.addView(backupButton)
+        root.addView(restoreButton)
         root.addView(listTitle)
 
         root.addView(
