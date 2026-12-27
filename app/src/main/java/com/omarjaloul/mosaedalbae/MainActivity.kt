@@ -182,7 +182,13 @@ nameRow.addView(
         1f
     )
 )
-    
+nameRow.addView(
+    addButton,
+    LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.WRAP_CONTENT,
+        LinearLayout.LayoutParams.WRAP_CONTENT
+    )
+)    
 val salesButton = Button(this).apply {
     text = "💰 تسجيل المبيعات"
     setOnClickListener {
