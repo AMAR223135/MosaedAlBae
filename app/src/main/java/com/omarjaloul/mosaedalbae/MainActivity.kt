@@ -157,6 +157,7 @@ val qrButton = Button(this).apply {
     }
 }
        val addButton = Button(this).apply {
+           
     text = "➕ إضافة"
     textSize = 15f
     setTextColor(Color.WHITE)
@@ -167,6 +168,21 @@ val qrButton = Button(this).apply {
     )
     setPadding(12, 8, 12, 8)
 }
+val nameRow = LinearLayout(this).apply {
+    orientation = LinearLayout.HORIZONTAL
+    gravity = Gravity.CENTER_VERTICAL
+    layoutDirection = View.LAYOUT_DIRECTION_RTL
+}
+
+nameRow.addView(
+    nameInput,
+    LinearLayout.LayoutParams(
+        0,
+        LinearLayout.LayoutParams.WRAP_CONTENT,
+        1f
+    )
+)
+    
 val salesButton = Button(this).apply {
     text = "💰 تسجيل المبيعات"
     setOnClickListener {
@@ -208,20 +224,6 @@ val salesButton = Button(this).apply {
                 1f
             )
         )
-val nameRow = LinearLayout(this).apply {
-    orientation = LinearLayout.HORIZONTAL
-    gravity = Gravity.CENTER_VERTICAL
-    layoutDirection = View.LAYOUT_DIRECTION_RTL
-}
-
-nameRow.addView(
-    nameInput,
-    LinearLayout.LayoutParams(
-        0,
-        LinearLayout.LayoutParams.WRAP_CONTENT,
-        1f
-    )
-)
 
 nameRow.addView(
     addButton,
