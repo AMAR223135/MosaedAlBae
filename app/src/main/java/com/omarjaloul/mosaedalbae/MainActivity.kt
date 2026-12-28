@@ -146,6 +146,119 @@ private fun createBackup(uri: Uri) {
     ).show()
 }
 
+private fun restoreBackup(uri: Uri) {
+    val entries = mutableMapOf<String, ByteArray>()
+    var totalSize = 0L
+
+    val input = contentResolver.openInputStream(uri)
+        ?: throw Exception("تعذر قراءة ملف النسخة الاحتياطية")
+
+    ZipInputStream(input).use { zip ->
+        var entry = zip.nextEntry
+
+        while (entry != null) {
+            val name = entry.name
+
+            if (name == "products.json" ||
+                name.matches(Regex("images/image_\\d+\\.jpg"))
+            ) {
+                if (entries.containsKey(name)) {
+                    throw Exception("ملف مكرر داخل النسخة الاحتياطية")
+                }
+
+                val bytes = zip.readBytes()
+                totalSize += bytes.size
+
+                if (totalSize > 100L * 1024 * 1024) {
+                    throw Exception("حجم النسخة الاحتياطية كبير جداً")
+                }
+
+                entries[name] = bytes
+            } else {
+                throw Exception("ملف غير معروف داخل النسخة الاحتياطية")
+            }
+
+            zip.closeEntry()
+            entry = zip.nextEntry
+        }
+    }
+
+    val jsonBytes = entries["products.json"]
+        ?: throw Exception("قائمة السلع غير موجودة في الملف")
+
+    val array = JSONArray(String(jsonBytes, Charsets.UTF_8))
+
+    if (array.length() > 1000) {
+        throw Exception("عدد السلع في النسخة كبير جداً")
+    }
+
+    val restoredProducts = mutableListOf<Product>()
+    val imageFolder = File(filesDir, "product_images")
+    if (!imageFolder.exists() && !imageFolder.mkdirs()) {
+        throw Exception("تعذر إنشاء مجلد الصور")
+    }
+
+    val createdFiles = mutableListOf<File>()
+
+    try {
+        for (i in 0 until array.length()) {
+            val obj = array.getJSONObject(i)
+
+            val name = obj.getString("name")
+            val price = obj.getInt("price")
+            val unit = obj.getString("unit")
+            val barcode = obj.optString("barcode", "")
+            val imageEntry = obj.optString("imageEntry", "")
+
+            if (name.isBlank() || price < 0 || unit.isBlank()) {
+                throw Exception("بيانات سلعة غير صحيحة")
+            }
+
+            var imagePath = ""
+
+            if (imageEntry.isNotBlank()) {
+                if (!imageEntry.matches(
+                        Regex("images/image_\\d+\\.jpg")
+                    )
+                ) {
+                    throw Exception("اسم صورة غير صالح")
+                }
+
+                val imageBytes = entries[imageEntry]
+                    ?: throw Exception("إحدى صور السلع غير موجودة")
+
+                val imageFile = File(
+                    imageFolder,
+                    "backup_${UUID.randomUUID()}.jpg"
+                )
+
+                imageFile.writeBytes(imageBytes)
+                createdFiles.add(imageFile)
+                imagePath = imageFile.absolutePath
+            }
+
+            restoredProducts.add(
+                Product(name, price, unit, imagePath, barcode)
+            )
+        }
+
+        products.clear()
+        products.addAll(restoredProducts)
+        saveProducts()
+        renderProducts()
+
+        Toast.makeText(
+            this,
+            "تم استيراد السلع وصورها بنجاح",
+            Toast.LENGTH_LONG
+        ).show()
+
+    } catch (e: Exception) {
+        createdFiles.forEach { it.delete() }
+        throw e
+    }
+}
+
     private val units = arrayOf("قطعة", "كغ", "غرام", "لتر", "متر")
 
     companion object {
