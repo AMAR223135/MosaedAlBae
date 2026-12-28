@@ -146,6 +146,7 @@ private fun createBackup(uri: Uri) {
     ).show()
 }
 
+
 private fun restoreBackup(uri: Uri) {
     val entries = mutableMapOf<String, ByteArray>()
     var totalSize = 0L
@@ -157,94 +158,153 @@ private fun restoreBackup(uri: Uri) {
         var entry = zip.nextEntry
 
         while (entry != null) {
+            if (entry.isDirectory) {
+                throw Exception("مجلد غير متوقع داخل النسخة الاحتياطية")
+            }
+
             val name = entry.name
 
-            if (name == "products.json" ||
-                name.matches(Regex("images/image_\\d+\\.jpg"))
+            if (name != "products.json" &&
+                !name.matches(Regex("images/image_\\d+\\.jpg"))
             ) {
-                if (entries.containsKey(name)) {
-                    throw Exception("ملف مكرر داخل النسخة الاحتياطية")
-                }
-
-                val bytes = zip.readBytes()
-                totalSize += bytes.size
-
-                if (totalSize > 100L * 1024 * 1024) {
-                    throw Exception("حجم النسخة الاحتياطية كبير جداً")
-                }
-
-                entries[name] = bytes
-            } else {
                 throw Exception("ملف غير معروف داخل النسخة الاحتياطية")
             }
 
+            if (entries.containsKey(name)) {
+                throw Exception("ملف مكرر داخل النسخة الاحتياطية")
+            }
+
+            val bytes = zip.readBytes()
+            totalSize += bytes.size
+
+            if (totalSize > 100L * 1024 * 1024) {
+                throw Exception("حجم النسخة الاحتياطية كبير جداً")
+            }
+
+            entries[name] = bytes
             zip.closeEntry()
             entry = zip.nextEntry
         }
     }
 
     val jsonBytes = entries["products.json"]
-        ?: throw Exception("قائمة السلع غير موجودة في الملف")
+        ?: throw Exception("قائمة السلع غير موجودة")
 
     val array = JSONArray(String(jsonBytes, Charsets.UTF_8))
 
     if (array.length() > 1000) {
-        throw Exception("عدد السلع في النسخة كبير جداً")
+        throw Exception("عدد السلع كبير جداً")
     }
 
-    val restoredProducts = mutableListOf<Product>()
-    val imageFolder = File(filesDir, "product_images")
-    if (!imageFolder.exists() && !imageFolder.mkdirs()) {
-        throw Exception("تعذر إنشاء مجلد الصور")
+    // التحقق من جميع البيانات والصور قبل تغيير القائمة الحالية
+    val preparedProducts = mutableListOf<Product>()
+    val preparedImages = mutableListOf<Pair<String, ByteArray>>()
+    val usedImages = mutableSetOf<String>()
+
+    for (i in 0 until array.length()) {
+        val obj = array.getJSONObject(i)
+
+        val name = obj.getString("name")
+        val price = obj.getInt("price")
+        val unit = obj.getString("unit")
+        val barcode = obj.optString("barcode", "")
+        val imageEntry = obj.optString("imageEntry", "")
+
+        if (name.isBlank() || price < 0 || unit.isBlank()) {
+            throw Exception("بيانات السلعة رقم ${i + 1} غير صحيحة")
+        }
+
+        var imagePath = ""
+
+        if (imageEntry.isNotBlank()) {
+            if (!imageEntry.matches(
+                    Regex("images/image_\\d+\\.jpg")
+                )
+            ) {
+                throw Exception("اسم صورة غير صالح")
+            }
+
+            if (!usedImages.add(imageEntry)) {
+                throw Exception("صورة مكررة في بيانات السلع")
+            }
+
+            val imageBytes = entries[imageEntry]
+                ?: throw Exception("صورة السلعة $name غير موجودة")
+
+            val bitmap = BitmapFactory.decodeByteArray(
+                imageBytes, 0, imageBytes.size
+            ) ?: throw Exception("صورة السلعة $name تالفة")
+
+            bitmap.recycle()
+
+            preparedImages.add(Pair(imageEntry, imageBytes))
+        }
+
+        preparedProducts.add(
+            Product(name, price, unit, imagePath, barcode)
+        )
+    }
+
+    // التأكد من عدم وجود صور زائدة
+    val archiveImages = entries.keys.filter {
+        it.startsWith("images/")
+    }.toSet()
+
+    if (archiveImages != usedImages) {
+        throw Exception("ملف النسخة يحتوي على صور زائدة أو غير مرتبطة بسلعة")
+    }
+
+    // تجهيز الصور في مجلد مؤقت قبل استبدال القائمة
+    val tempFolder = File(cacheDir, "restore_temp")
+    if (tempFolder.exists()) {
+        tempFolder.deleteRecursively()
+    }
+    if (!tempFolder.mkdirs()) {
+        throw Exception("تعذر تجهيز الصور")
     }
 
     val createdFiles = mutableListOf<File>()
 
     try {
-        for (i in 0 until array.length()) {
-            val obj = array.getJSONObject(i)
-
-            val name = obj.getString("name")
-            val price = obj.getInt("price")
-            val unit = obj.getString("unit")
-            val barcode = obj.optString("barcode", "")
-            val imageEntry = obj.optString("imageEntry", "")
-
-            if (name.isBlank() || price < 0 || unit.isBlank()) {
-                throw Exception("بيانات سلعة غير صحيحة")
-            }
-
-            var imagePath = ""
-
-            if (imageEntry.isNotBlank()) {
-                if (!imageEntry.matches(
-                        Regex("images/image_\\d+\\.jpg")
-                    )
-                ) {
-                    throw Exception("اسم صورة غير صالح")
-                }
-
-                val imageBytes = entries[imageEntry]
-                    ?: throw Exception("إحدى صور السلع غير موجودة")
-
-                val imageFile = File(
-                    imageFolder,
-                    "backup_${UUID.randomUUID()}.jpg"
-                )
-
-                imageFile.writeBytes(imageBytes)
-                createdFiles.add(imageFile)
-                imagePath = imageFile.absolutePath
-            }
-
-            restoredProducts.add(
-                Product(name, price, unit, imagePath, barcode)
-            )
+        val imageFolder = File(filesDir, "product_images")
+        if (!imageFolder.exists() && !imageFolder.mkdirs()) {
+            throw Exception("تعذر إنشاء مجلد الصور")
         }
 
+        preparedImages.forEachIndexed { index, pair ->
+            val tempFile = File(tempFolder, "image_$index.jpg")
+            tempFile.writeBytes(pair.second)
+
+            val finalFile = File(
+                imageFolder,
+                "backup_${UUID.randomUUID()}.jpg"
+            )
+
+            if (!tempFile.copyTo(finalFile).exists()) {
+                throw Exception("تعذر حفظ إحدى الصور")
+            }
+
+            createdFiles.add(finalFile)
+            preparedProducts[indexOfImageProduct(preparedProducts, pair.first, array)] =
+                preparedProducts[indexOfImageProduct(preparedProducts, pair.first, array)].copy(
+                    imagePath = finalFile.absolutePath
+                )
+        }
+
+        // لا نستبدل القائمة إلا بعد تجهيز جميع الصور
+        val oldProducts = products.toList()
+
         products.clear()
-        products.addAll(restoredProducts)
-        saveProducts()
+        products.addAll(preparedProducts)
+
+        try {
+            saveProducts()
+        } catch (e: Exception) {
+            products.clear()
+            products.addAll(oldProducts)
+            throw e
+        }
+
         renderProducts()
 
         Toast.makeText(
@@ -256,6 +316,8 @@ private fun restoreBackup(uri: Uri) {
     } catch (e: Exception) {
         createdFiles.forEach { it.delete() }
         throw e
+    } finally {
+        tempFolder.deleteRecursively()
     }
 }
 
