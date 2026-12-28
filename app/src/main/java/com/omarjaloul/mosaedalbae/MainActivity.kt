@@ -89,17 +89,6 @@ private fun openRestorePicker() {
     }
     startActivityForResult(intent, RESTORE_REQUEST)
 }
-private fun openRestorePicker() {
-    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-        addCategory(Intent.CATEGORY_OPENABLE)
-        type = "*/*"
-        putExtra(Intent.EXTRA_MIME_TYPES, arrayOf(
-            "application/zip",
-            "application/x-zip-compressed"
-        ))
-    }
-    startActivityForResult(intent, RESTORE_REQUEST)
-}
 
 private fun createBackup(uri: Uri) {
     // تجهيز بيانات السلع
