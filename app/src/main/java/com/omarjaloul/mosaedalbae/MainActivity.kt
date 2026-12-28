@@ -67,6 +67,40 @@ class MainActivity : Activity() {
     private var pendingProductIndex: Int? = null
     private var cameraImagePath: String? = null
 
+private fun openBackupPicker() {
+    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+        addCategory(Intent.CATEGORY_OPENABLE)
+        type = "application/zip"
+        putExtra(
+            Intent.EXTRA_TITLE,
+            "قائمة_السلع_نسخة_احتياطية.zip"
+        )
+    }
+    startActivityForResult(intent, BACKUP_REQUEST)
+}
+private fun openRestorePicker() {
+    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+        addCategory(Intent.CATEGORY_OPENABLE)
+        type = "*/*"
+        putExtra(
+            Intent.EXTRA_MIME_TYPES,
+            arrayOf("application/zip", "application/x-zip-compressed")
+        )
+    }
+    startActivityForResult(intent, RESTORE_REQUEST)
+}
+private fun openRestorePicker() {
+    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+        addCategory(Intent.CATEGORY_OPENABLE)
+        type = "*/*"
+        putExtra(Intent.EXTRA_MIME_TYPES, arrayOf(
+            "application/zip",
+            "application/x-zip-compressed"
+        ))
+    }
+    startActivityForResult(intent, RESTORE_REQUEST)
+}
+
     private val units = arrayOf("قطعة", "كغ", "غرام", "لتر", "متر")
 
     companion object {
