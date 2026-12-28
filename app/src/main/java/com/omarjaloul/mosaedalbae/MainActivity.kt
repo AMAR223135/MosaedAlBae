@@ -101,6 +101,62 @@ private fun openRestorePicker() {
     startActivityForResult(intent, RESTORE_REQUEST)
 }
 
+private fun createBackup(uri: Uri) {
+    // تجهيز بيانات السلع
+    val array = JSONArray()
+    val imageFiles = mutableListOf<Pair<String, File>>()
+
+    products.forEachIndexed { index, product ->
+        val obj = JSONObject()
+        obj.put("name", product.name)
+        obj.put("price", product.price)
+        obj.put("unit", product.unit)
+        obj.put("barcode", product.barcode)
+
+        var imageEntry = ""
+
+        if (product.imagePath.isNotBlank()) {
+            val imageFile = File(product.imagePath)
+
+            if (!imageFile.isFile) {
+                throw Exception(
+                    "صورة السلعة ${product.name} غير موجودة"
+                )
+            }
+
+            imageEntry = "images/image_$index.jpg"
+            imageFiles.add(Pair(imageEntry, imageFile))
+        }
+
+        obj.put("imageEntry", imageEntry)
+        array.put(obj)
+    }
+
+    // إنشاء ملف ZIP
+    val output = contentResolver.openOutputStream(uri)
+        ?: throw Exception("تعذر فتح ملف الحفظ")
+
+    ZipOutputStream(output).use { zip ->
+        zip.putNextEntry(ZipEntry("products.json"))
+        zip.write(array.toString().toByteArray(Charsets.UTF_8))
+        zip.closeEntry()
+
+        imageFiles.forEach { (entryName, file) ->
+            zip.putNextEntry(ZipEntry(entryName))
+            file.inputStream().use { input ->
+                input.copyTo(zip)
+            }
+            zip.closeEntry()
+        }
+    }
+
+    Toast.makeText(
+        this,
+        "تم حفظ قائمة السلع وصورها بنجاح",
+        Toast.LENGTH_LONG
+    ).show()
+}
+
     private val units = arrayOf("قطعة", "كغ", "غرام", "لتر", "متر")
 
     companion object {
