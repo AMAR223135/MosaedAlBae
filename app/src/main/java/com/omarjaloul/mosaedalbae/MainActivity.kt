@@ -855,9 +855,6 @@ if (existingIndex != -1) {
     )
 }
 
-saveSales()
-
-
                             saveSales()
 
                             currentCart.clear()
