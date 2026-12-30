@@ -829,14 +829,34 @@ val historyButton = Button(this).apply {
                                 it.lineTotal
                             }
 
-                            sales.add(
-                                SaleRecord(
-                                    saleDate = System.currentTimeMillis(),
-                                    items = currentCart.toList(),
-                                    total = total,
-                                    ownerName = ownerName
-                                )
-                            )
+                           
+val normalizedName = ownerName.trim()
+
+val existingIndex = sales.indexOfFirst {
+    it.ownerName.trim().equals(normalizedName, ignoreCase = true)
+}
+
+if (existingIndex != -1) {
+    val oldSale = sales[existingIndex]
+
+    sales[existingIndex] = oldSale.copy(
+        saleDate = System.currentTimeMillis(),
+        items = oldSale.items + currentCart.toList(),
+        total = oldSale.total + total
+    )
+} else {
+    sales.add(
+        SaleRecord(
+            saleDate = System.currentTimeMillis(),
+            items = currentCart.toList(),
+            total = total,
+            ownerName = normalizedName
+        )
+    )
+}
+
+saveSales()
+
 
                             saveSales()
 
