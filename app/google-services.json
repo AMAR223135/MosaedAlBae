@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "637681541618",
+    "project_id": "mosaedalbae-c2711",
+    "storage_bucket": "mosaedalbae-c2711.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:637681541618:android:fda087afbf066cbc5bcb6b",
+        "android_client_info": {
+          "package_name": "com.omarjaloul.mosaedalbae"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC1XOjgkRS4P6Tg2ZTKaJlk2aCe7IwI9jI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
